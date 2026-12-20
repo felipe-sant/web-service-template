@@ -18,6 +18,6 @@
   },
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
-    "@felipe-sant/claude-kit": "^1.4.0"
+    "@felipe-sant/claude-kit": "^1.4.1"
   }
 }
