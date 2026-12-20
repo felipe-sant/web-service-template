@@ -1,0 +1,23 @@
+{
+  "name": "web-service-template",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/felipe-sant/web-service-template.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/felipe-sant/web-service-template/issues"
+  },
+  "homepage": "https://github.com/felipe-sant/web-service-template#readme",
+  "devDependencies": {
+    "@felipe-sant/claude-kit": "^1.4.0"
+  }
+}
