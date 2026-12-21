@@ -7,8 +7,33 @@
     },
     "rules": {
         "typescript/no-explicit-any": "error",
-        "import/no-namespace": "error"
+        "typescript/consistent-type-imports": "error",
+        "typescript/explicit-function-return-type": ["error", { "allowExpressions": true }],
+        "typescript/no-floating-promises": "error",
+        "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
+        "import/no-namespace": "error",
+        "import/no-relative-parent-imports": "error",
+        "import/exports-last": "error",
+        "import/no-named-export": "error",
+        "import/no-anonymous-default-export": "error"
     },
+    "overrides": [
+        {
+            "files": [
+                "**/*.module.ts",
+                "**/*.controller.ts",
+                "**/*.service.ts",
+                "**/*.dto.ts",
+                "**/*.guard.ts",
+                "**/*.pipe.ts",
+                "**/*.interceptor.ts",
+                "**/*.filter.ts"
+            ],
+            "rules": {
+                "import/no-named-export": "off"
+            }
+        }
+    ],
     "ignorePatterns": ["dist/"],
     "env": {
         "builtin": true

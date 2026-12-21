@@ -6,7 +6,7 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint",
+    "lint": "oxlint --type-aware",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -24,6 +24,7 @@
   "devDependencies": {
     "@felipe-sant/claude-kit": "^1.5.0",
     "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
