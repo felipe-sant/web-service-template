@@ -50,6 +50,20 @@ class FailuresController {
         throw new BadGatewayException("falha no servico interno xyz")
     }
 
+    @Get("with-syntax-cause")
+    withSyntaxCause(): never {
+        throw new BadRequestException("Data de nascimento inválida", {
+            cause: new SyntaxError("x"),
+        })
+    }
+
+    @Get("with-status-cause")
+    withStatusCause(): never {
+        throw new BadRequestException("CPF já usado no parceiro", {
+            cause: { statusCode: 422 },
+        })
+    }
+
     @Get("unexpected")
     unexpected(): never {
         throw new Error(SECRET_DETAIL)
@@ -220,6 +234,34 @@ describe("erros padronizados", () => {
                 { field: "quantity", message: "quantity deve ser um número inteiro" },
             ]),
         )
+    })
+
+    it.each([
+        ["with-syntax-cause", "Data de nascimento inválida"],
+        ["with-status-cause", "CPF já usado no parceiro"],
+    ])("mantém a mensagem de exceção do código que tem causa: %s", async (route, message) => {
+        const response = await request(app.getHttpServer()).get(`/failures/${route}`)
+
+        expect(response.status).toBe(400)
+        expect(response.body.message).toBe(message)
+    })
+
+    it("responde com mensagem fixa para URL com codificação inválida", async () => {
+        const response = await request(app.getHttpServer()).get("/examples/%E0%A4%A")
+
+        expect(response.status).toBe(400)
+        expect(response.body.message).toBe("Endereço da requisição inválido")
+    })
+
+    it("responde com mensagem fixa para corpo com tipo de conteúdo não suportado", async () => {
+        const response = await request(app.getHttpServer())
+            .post("/examples")
+            .set("content-type", "application/json; charset=invalid-charset")
+            .send("{}")
+
+        expect(response.status).toBeGreaterThanOrEqual(400)
+        expect(response.status).toBeLessThan(500)
+        expect(response.body.message).toBe("Requisição não pôde ser processada")
     })
 
     it("responde 500 sem detalhes internos nem pilha em erro inesperado", async () => {

@@ -39,26 +39,34 @@ function extractFieldErrors(body: unknown): FieldError[] | undefined {
     return undefined
 }
 
-function statusCodeOf(cause: unknown): number | undefined {
-    if (isRecord(cause) && typeof cause.statusCode === "number") {
-        return cause.statusCode
-    }
-    return undefined
+const BODY_PARSER_TYPE_PATTERN = /^[a-z]+(\.[a-z.]+)+$/
+const BAD_REQUEST_STATUS = 400
+
+function hasBodyParserType(cause: unknown): cause is Record<string, unknown> & { type: string } {
+    return (
+        isRecord(cause) &&
+        typeof cause.type === "string" &&
+        BODY_PARSER_TYPE_PATTERN.test(cause.type) &&
+        typeof cause.statusCode === "number"
+    )
+}
+
+function isRouterDecodeError(cause: unknown): boolean {
+    return cause instanceof URIError && isRecord(cause) && cause.statusCode === BAD_REQUEST_STATUS
 }
 
 function frameworkMessage(exception: HttpException, message: string): string {
     const { cause } = exception
-    if (cause instanceof SyntaxError) {
-        return INVALID_JSON_MESSAGE
-    }
-    if (cause instanceof URIError) {
+    if (isRouterDecodeError(cause)) {
         return INVALID_URL_MESSAGE
     }
-    const causeStatus = statusCodeOf(cause)
-    if (causeStatus === HttpStatus.PAYLOAD_TOO_LARGE) {
-        return PAYLOAD_TOO_LARGE_MESSAGE
-    }
-    if (causeStatus !== undefined) {
+    if (hasBodyParserType(cause)) {
+        if (cause instanceof SyntaxError) {
+            return INVALID_JSON_MESSAGE
+        }
+        if (cause.statusCode === HttpStatus.PAYLOAD_TOO_LARGE) {
+            return PAYLOAD_TOO_LARGE_MESSAGE
+        }
         return UNPROCESSABLE_REQUEST_MESSAGE
     }
     if (exception instanceof NotFoundException && ROUTE_NOT_FOUND_PATTERN.test(message)) {
