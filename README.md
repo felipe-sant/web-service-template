@@ -40,11 +40,13 @@ cp .env.example .env
 
 O arquivo `.env` é lido automaticamente quando existe e não vai para o repositório. Sem ele, valem as variáveis do sistema. Uma variável do sistema tem prioridade sobre a do `.env`.
 
-| Variável    | Descrição                         | Valores aceitos                              | Padrão      |
-| ----------- | --------------------------------- | -------------------------------------------- | ----------- |
-| `PORT`      | Porta em que a aplicação escuta.  | Número inteiro de 1 a 65535.                 | `3000`      |
-| `NODE_ENV`  | Ambiente em que a aplicação roda. | `development`, `test` ou `production`        | obrigatória |
-| `LOG_LEVEL` | Nível de detalhe do log.          | `error`, `warn`, `log`, `debug` ou `verbose` | `log`       |
+| Variável              | Descrição                                                                       | Valores aceitos                                                      | Padrão      |
+| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------- |
+| `PORT`                | Porta em que a aplicação escuta.                                                | Número inteiro de 1 a 65535.                                         | `3000`      |
+| `NODE_ENV`            | Ambiente em que a aplicação roda.                                               | `development`, `test` ou `production`                                | obrigatória |
+| `LOG_LEVEL`           | Nível de detalhe do log.                                                        | `error`, `warn`, `log`, `debug` ou `verbose`                         | `log`       |
+| `CORS_ORIGINS`        | Origens externas liberadas pelo CORS.                                           | Lista separada por vírgula de origens `http` ou `https`, sem caminho | nenhuma     |
+| `SHUTDOWN_TIMEOUT_MS` | Prazo, em milissegundos, para terminar as requisições em andamento ao desligar. | Inteiro positivo                                                     | `10000`     |
 
 `PORT` vazia vale como não definida. `NODE_ENV` não tem padrão: sem ela a aplicação não sobe e a mensagem diz o que falta. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
 
@@ -85,6 +87,12 @@ Cada requisição gera uma linha de log em JSON, com apenas método, caminho (se
 - Respostas de sucesso (2xx e 3xx) saem em `log`, erros de quem chama (4xx) em `warn` e erros do servidor (5xx) em `error`.
 - O `LOG_LEVEL` define o menor nível de gravidade que aparece: `warn` mostra `error` e `warn`, `log` (padrão) mostra também `log`, e assim por diante até `verbose`. Um valor inválido impede a aplicação de subir.
 - A pilha de um erro inesperado vai só para o log do erro, nunca para a linha de requisição nem para a resposta.
+
+## Segurança
+
+- **Cabeçalhos de segurança:** toda resposta, inclusive as de erro, leva os cabeçalhos do `helmet` (por exemplo `X-Content-Type-Options`, `Strict-Transport-Security` e `Content-Security-Policy`).
+- **CORS:** por padrão nenhuma origem externa é liberada. Para liberar o frontend, liste as origens em `CORS_ORIGINS`, separadas por vírgula: `CORS_ORIGINS=https://app.exemplo.com,http://localhost:5173`. Cada item precisa ser uma origem completa (`http` ou `https` mais o host, sem caminho nem barra no fim). `*` e qualquer item inválido impedem a aplicação de subir, com uma mensagem que diz a regra. Cookies e credenciais ficam desligados.
+- **Desligamento:** ao receber `SIGTERM` ou `SIGINT`, a aplicação para de aceitar conexões, espera as requisições em andamento até `SHUTDOWN_TIMEOUT_MS` (padrão 10000) e fecha. Se o prazo passar, o processo sai com código 1.
 
 ## Verificação automática (CI)
 
