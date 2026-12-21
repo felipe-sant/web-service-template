@@ -2,7 +2,7 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { HealthModule } from "./health.module.js"
+import { HealthModule } from "@/modules/health/health.module.js"
 
 describe("GET /health", () => {
     let app: INestApplication

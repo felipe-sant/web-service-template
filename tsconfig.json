@@ -13,7 +13,6 @@
         "paths": {
             "@/*": ["./src/*"]
         },
-        "rootDir": "src",
         "outDir": "dist",
         "types": ["node"],
         "experimentalDecorators": true,
@@ -21,5 +20,5 @@
         "skipLibCheck": true,
         "noEmit": false
     },
-    "include": ["src"]
+    "include": ["src", "test"]
 }
