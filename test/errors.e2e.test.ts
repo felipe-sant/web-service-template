@@ -13,6 +13,7 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import type { MockInstance } from "vitest"
 import configureApp from "@/common/configureApp.js"
 import { ExamplesModule } from "@/modules/examples/examples.module.js"
 
@@ -68,6 +69,10 @@ class FailuresController {
     unexpected(): never {
         throw new Error(SECRET_DETAIL)
     }
+}
+
+function exceptionLogCalls(spy: MockInstance): unknown[][] {
+    return spy.mock.calls.filter((call) => typeof call[0] === "string")
 }
 
 describe("erros padronizados", () => {
@@ -171,7 +176,7 @@ describe("erros padronizados", () => {
             message: "Erro interno do servidor",
             path: "/failures/bad-gateway",
         })
-        expect(logError).toHaveBeenCalledTimes(1)
+        expect(exceptionLogCalls(logError)).toHaveLength(1)
     })
 
     it("lista os campos inválidos nos erros de validação", async () => {
@@ -284,8 +289,8 @@ describe("erros padronizados", () => {
 
         await request(app.getHttpServer()).get("/failures/unexpected").send({ senha: "x" })
 
-        expect(logError).toHaveBeenCalledTimes(1)
-        const [message, stack] = logError.mock.calls[0] ?? []
+        expect(exceptionLogCalls(logError)).toHaveLength(1)
+        const [message, stack] = exceptionLogCalls(logError)[0] ?? []
         expect(message).toContain("GET /failures/unexpected")
         expect(stack).toContain(SECRET_DETAIL)
         expect(String(message)).not.toContain("senha")

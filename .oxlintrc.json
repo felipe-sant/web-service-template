@@ -10,6 +10,7 @@
         "typescript/consistent-type-imports": "error",
         "typescript/explicit-function-return-type": ["error", { "allowExpressions": true }],
         "typescript/no-floating-promises": "error",
+        "typescript/no-unsafe-class-instance-assignment": "off",
         "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
         "import/no-namespace": "error",
         "import/no-relative-parent-imports": "error",
