@@ -45,6 +45,18 @@ describe("validateEnvironment", () => {
         )
     })
 
+    it("explica o motivo quando PORT é inválida", () => {
+        expect(() => validateEnvironment({ PORT: "abc" })).toThrow(
+            'PORT inválida: "abc" (inteiro de 1 a 65535)',
+        )
+    })
+
+    it("explica o motivo quando NODE_ENV é inválida", () => {
+        expect(() => validateEnvironment({ NODE_ENV: "staging" })).toThrow(
+            'NODE_ENV inválida: "staging" (development, test ou production)',
+        )
+    })
+
     it("lista todas as variáveis inválidas de uma vez", () => {
         expect(() => validateEnvironment({ PORT: "abc", NODE_ENV: "staging" })).toThrow(
             /PORT inválida: "abc".*NODE_ENV inválida: "staging"/s,
