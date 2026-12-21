@@ -30,7 +30,8 @@
                 "**/*.filter.ts"
             ],
             "rules": {
-                "import/no-named-export": "off"
+                "import/no-named-export": "off",
+                "typescript/consistent-type-imports": "off"
             }
         }
     ],

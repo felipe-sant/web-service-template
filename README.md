@@ -49,7 +49,7 @@ O código segue o padrão de estilo instalado pelo claude-kit: nomes em inglês,
 - promessa sem `await` (análise de tipos);
 - `any` explícito.
 
-Os arquivos do NestJS (módulos, controllers, services, DTOs, guards, pipes, interceptors e filtros) podem usar export nomeado, que é a convenção do framework. Nomes em inglês e tipos em pasta própria ficam com a revisão. O TypeScript também liga checagens além do modo estrito, como variáveis sem uso e acesso a índice que pode não existir.
+Os arquivos do NestJS (módulos, controllers, services, DTOs, guards, pipes, interceptors e filtros) podem usar export nomeado, que é a convenção do framework, e ficam fora da regra do `import type`: o Nest lê os tipos do construtor em tempo de execução para injetar as dependências, e um `import type` apagaria essa referência. Nomes em inglês e tipos em pasta própria ficam com a revisão. O TypeScript também liga checagens além do modo estrito, como variáveis sem uso e acesso a índice que pode não existir.
 
 O apelido `@/` já funciona no TypeScript e nos testes, mas o build atual ainda não o reescreve: ele passa a funcionar na aplicação em execução com a migração para o NestJS.
 
