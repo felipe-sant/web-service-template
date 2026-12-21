@@ -6,7 +6,9 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint"
+    "lint": "oxlint --type-aware",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "repository": {
     "type": "git",
@@ -20,8 +22,10 @@
   },
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
-    "@felipe-sant/claude-kit": "^1.4.1",
+    "@felipe-sant/claude-kit": "^1.5.0",
     "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
   },

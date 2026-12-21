@@ -1,0 +1,7 @@
+dist/
+package-lock.json
+.claude/
+.specs/
+.github/CONTRIBUTING.md
+.github/pull_request_template.md
+.github/ISSUE_TEMPLATE/

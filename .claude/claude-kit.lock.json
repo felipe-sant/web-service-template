@@ -5,36 +5,36 @@
       "version": "1.4.1"
     },
     ".claude/agents/dev-backend.md": {
-      "hash": "b0ed80b709f22bc1980269c9dafde6df1d74d0189198bc6f5609ae210cdda069",
-      "version": "1.4.1"
+      "hash": "6d5d409dedfe1e2834bf15ec54bd8efb14dfb841d9449951bbbb5f8ba87cb55e",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-database.md": {
-      "hash": "9fc118a2f6e193a2cf8902e34d9d5d3496f32ce946bfa9216851e43699d0e1e9",
-      "version": "1.4.1"
+      "hash": "1ab88e2fd8d359ad762d5a4c4381376b576a1fd7f920c3a2afae687df51f22cb",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-devops.md": {
-      "hash": "ae0e844ad4048dd5939f3cb8a10b923d167ba976cbd24049ac32869f23b49cbc",
-      "version": "1.4.1"
+      "hash": "a4d35aace87a028dcbae3af3f1cf7464bef5c87223f15f396a9f1082c80fc18a",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-doc.md": {
-      "hash": "fc8e889623523dab8c8aa59ffef2d602d4410e26db21141973c2c035bb02dcf8",
-      "version": "1.4.0"
+      "hash": "ba07917de23a3851825ece55f3cbc2459e99ba3e22238663724f257da9461335",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-frontend.md": {
-      "hash": "5a6e5dc3ddc3644a84c740b2ef78cd4f9a0f91cd1059f0a57a0fc620080eb1ed",
-      "version": "1.4.1"
+      "hash": "8e2f10009f8f03f3786d127a5cfb23e55e68f120134f954222909b9e38cbfe02",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-fullstack.md": {
-      "hash": "c051baf2c3eca986c39fbd49a89436a4037f0bc09c43a887d9e44b0c2b4bd408",
-      "version": "1.4.1"
+      "hash": "38b1b2b6e78eaa4307a15e0521b50a5faa4cd496fc2e00b103aa88dde96bc122",
+      "version": "1.5.0"
     },
     ".claude/agents/dev-mobile.md": {
-      "hash": "ac98cb8c18ef95203466fc83c05de05092001e69c974a5285ea32e610e9a9e32",
-      "version": "1.4.1"
+      "hash": "fe23d286ee0bd0078f51494268acfbd45975eca8704b68e01a81fb03beaafad9",
+      "version": "1.5.0"
     },
     ".claude/agents/executor.md": {
-      "hash": "0552cb99fafb723d86aae240f04e4b905875ef2d6d8bcb1a02285782eac5a453",
-      "version": "1.4.0"
+      "hash": "3c8f7938244d54a1e6d0d8ca6c405b3d62ba44c8afefd8b5dcde0299e47ac735",
+      "version": "1.5.0"
     },
     ".claude/agents/product-owner.md": {
       "hash": "2eb3d116b03f31402d3f7d40117f8e1d1c45980df200568d2c84ad1c08265939",
@@ -45,8 +45,8 @@
       "version": "1.4.0"
     },
     ".claude/agents/reviewer.md": {
-      "hash": "ffdb77ef34407cee2054528c2023eb9671f158028ba6084e51b3519ae2f4c670",
-      "version": "1.4.0"
+      "hash": "0bfa6cbd685db628f7072816e229bf8b1edd538837f1b35c592e1f5e4962e167",
+      "version": "1.5.0"
     },
     ".claude/agents/sdd.md": {
       "hash": "77d222f60af8d41fa04b55a2baed2b9acfd0c6e9a6b74f56995255f1fe358e70",
@@ -64,9 +64,13 @@
       "hash": "babe9c2346b706073145823e55a8a7f14b178afcd3e21f915222617006bcc35d",
       "version": "1.4.0"
     },
+    ".claude/rules/format-standard.md": {
+      "hash": "a5f5d6e3c14c256a72bd7de1f2261e93c0744846fe78e615862169c39d18993b",
+      "version": "1.5.0"
+    },
     ".claude/rules/git-standard.md": {
-      "hash": "5bfc514d03a76d65ea04683f4bc9236520dd89f4cdb2ecac63df6d28aba9e916",
-      "version": "1.4.1"
+      "hash": "7e63e0ea133144dd5ac63bd1493bfa5fe24e27d03c46758d977245fc38af3955",
+      "version": "1.5.0"
     },
     ".claude/rules/issue-standard.md": {
       "hash": "c8119fab0ce8262d327404a0ed79418205a9a839dac12e8fa57d51efabb3133e",
@@ -87,6 +91,10 @@
     ".claude/rules/testing-standard.md": {
       "hash": "3d262a50ff72bc470b917ce87d91eedd090393145ac9d657b0c88578399dc6f0",
       "version": "1.4.0"
+    },
+    ".claude/rules/typescript-standard.md": {
+      "hash": "a4d3b0cb347d236a320409abbbdfa9d12d35378a0ef979e97e2b0008eb2f4e7d",
+      "version": "1.5.0"
     },
     ".claude/skills/bug-investigation/SKILL.md": {
       "hash": "a23aa1716f9cdbf06a93a260599d7073c630c9ca1193f5cbf1ac39abbb7eac63",
@@ -117,8 +125,12 @@
       "version": "1.4.0"
     },
     ".claude/skills/team-setup/SKILL.md": {
-      "hash": "24448fe91b0bbdc6b69251d984a87609bab4b409d46bd6768f39f5923a896f88",
-      "version": "1.4.1"
+      "hash": "c07ca6631926cc018d5a5e8fd71d7c48b0c22fc77a436f665e2b7795bb4ec3ad",
+      "version": "1.5.0"
+    },
+    ".claude/skills/unit-component-testing/SKILL.md": {
+      "hash": "4d28339c11daccf741b818975e39e7ebed8f15e432243bd020a300d2a7b0e339",
+      "version": "1.5.0"
     },
     ".github/CONTRIBUTING.md": {
       "hash": "e8c5dc1b45d12df909680300b2852b5c38d2a1530fe2f51bf0f9aff2285778b3",
@@ -144,5 +156,8 @@
       "env.CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY",
       "hooks.PostToolUse.5abfde16b7"
     ]
+  },
+  "options": {
+    "format": true
   }
 }
