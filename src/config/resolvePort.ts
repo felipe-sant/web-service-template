@@ -1,4 +1,5 @@
-const DEFAULT_PORT = 3000
+import DEFAULT_PORT from "./defaultPort.js"
+
 const HIGHEST_PORT = 65535
 const DIGITS_ONLY = /^\d+$/
 
