@@ -1,6 +1,6 @@
 # Adicionar build, lint e testes rodando no CI a cada pull request
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/2-ci-build-lint-testes
@@ -101,7 +101,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm ci && git diff --exit-code package-lock.json`. O typecheck e o lint ainda não têm o que conferir; entram a partir de T2 e T3.
 - Commit: `Build :rocket: [#2] Adiciona TypeScript, ESLint e Vitest com os scripts do projeto`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 76cea50. Gate: `npm ci` sem erro, lock sem diferença, `npm audit` com 0 vulnerabilidades. Versões: typescript 6.0.x, eslint 10.17, @eslint/js 10, typescript-eslint 8.76, vitest 5.1.2.
 
 ### T2 [P] Configura o TypeScript
 - O quê: cria a configuração de compilação, com saída em `dist/` sem os testes, e a de typecheck, que confere tudo.
@@ -174,7 +174,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: conferência dos nomes dos comandos contra o `package.json`.
 - Commit: `Docs :bulb: [#2] Adiciona README com como rodar build, lint e testes`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit df1457f. Gate: os comandos do README (`npm ci`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`) batem com os scripts do `package.json` do commit 76cea50, conferido pelo sdd.
 
 ### T7 Prova o verde e o vermelho do CI no pull request
 - O quê: confirma no pull request principal que o CI fica verde com tudo certo e, em um pull request separado e descartável, que ele fica vermelho, com a etapa que falhou visível, quando algo quebra.
