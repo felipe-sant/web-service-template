@@ -76,6 +76,17 @@ describe("CORS", () => {
         expect(response.headers["access-control-allow-origin"]).toBe(ALLOWED_ORIGIN)
     })
 
+    it("envia os cabeçalhos de segurança também na pré-requisição", async () => {
+        app = await createApp([ALLOWED_ORIGIN])
+
+        const response = await request(app.getHttpServer())
+            .options("/health")
+            .set("Origin", ALLOWED_ORIGIN)
+            .set("Access-Control-Request-Method", "GET")
+
+        expect(response.headers["x-content-type-options"]).toBe("nosniff")
+    })
+
     it("não libera uma origem que não está na lista", async () => {
         app = await createApp([ALLOWED_ORIGIN])
 

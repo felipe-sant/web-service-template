@@ -150,6 +150,23 @@ describe("log de requisições", () => {
         ])
     })
 
+    it("registra a pré-requisição de CORS", async () => {
+        const response = await request(app.getHttpServer())
+            .options("/examples")
+            .set("Origin", "https://app.exemplo.com")
+            .set("Access-Control-Request-Method", "POST")
+
+        expect(response.status).toBe(204)
+        expect(requestLines(logSpy)).toEqual([
+            {
+                method: "OPTIONS",
+                path: "/examples",
+                statusCode: 204,
+                durationMs: expect.any(Number),
+            },
+        ])
+    })
+
     it("gera uma linha por requisição", async () => {
         await request(app.getHttpServer()).get("/examples/1")
         await request(app.getHttpServer()).get("/examples/2")

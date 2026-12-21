@@ -8,10 +8,10 @@ import { AllExceptionsFilter } from "./all-exceptions.filter.js"
 import createValidationException from "./createValidationException.js"
 
 function configureApp(app: INestApplication, options: AppOptions = {}): void {
+    app.use(createRequestLogger())
     app.use(helmet())
     app.enableCors({ origin: options.corsOrigins ?? [], credentials: false })
     app.enableShutdownHooks()
-    app.use(createRequestLogger())
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
