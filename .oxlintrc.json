@@ -19,6 +19,12 @@
     },
     "overrides": [
         {
+            "files": ["src/main.ts"],
+            "rules": {
+                "typescript/no-unsafe-class-instance-assignment": "off"
+            }
+        },
+        {
             "files": [
                 "**/*.module.ts",
                 "**/*.controller.ts",

@@ -1,10 +1,12 @@
 import type { INestApplication } from "@nestjs/common"
 import { ValidationPipe } from "@nestjs/common"
 import { HttpAdapterHost } from "@nestjs/core"
+import createRequestLogger from "./requestLogger.middleware.js"
 import { AllExceptionsFilter } from "./all-exceptions.filter.js"
 import createValidationException from "./createValidationException.js"
 
 function configureApp(app: INestApplication): void {
+    app.use(createRequestLogger())
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
