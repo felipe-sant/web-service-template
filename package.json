@@ -24,10 +24,13 @@
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
     "@felipe-sant/claude-kit": "^1.5.0",
+    "@nestjs/testing": "^12.7.3",
     "@types/node": "^22.20.8",
+    "@types/supertest": "^7.2.1",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
   },
