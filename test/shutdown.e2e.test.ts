@@ -1,17 +1,30 @@
 import { Controller, Get } from "@nestjs/common"
 import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import configureApp from "@/common/configureApp.js"
 
-const SLOW_REQUEST_MS = 300
 const SIGNALS = ["SIGTERM", "SIGINT"] as const
+
+type Gate = { opened: Promise<void>; open: () => void }
+
+function createGate(): Gate {
+    const gate: Partial<Gate> = {}
+    gate.opened = new Promise<void>((resolve) => {
+        gate.open = resolve
+    })
+    return { opened: gate.opened, open: gate.open ?? (() => undefined) }
+}
+
+let requestArrived = createGate()
+let releaseRequest = createGate()
 
 @Controller("slow")
 class SlowController {
     @Get()
     async respond(): Promise<{ done: true }> {
-        await new Promise((resolve) => setTimeout(resolve, SLOW_REQUEST_MS))
+        requestArrived.open()
+        await releaseRequest.opened
         return { done: true }
     }
 }
@@ -29,7 +42,13 @@ async function startApp(): Promise<{ app: INestApplication; baseUrl: string }> {
 describe("desligamento", () => {
     let app: INestApplication | undefined
 
+    beforeEach(() => {
+        requestArrived = createGate()
+        releaseRequest = createGate()
+    })
+
     afterEach(async () => {
+        releaseRequest.open()
         await app?.close()
         app = undefined
     })
@@ -50,19 +69,20 @@ describe("desligamento", () => {
         const inFlight = fetch(`${started.baseUrl}/slow`, {
             headers: { connection: "close" },
         })
-        await new Promise((resolve) => setTimeout(resolve, 50))
+        await requestArrived.opened
 
         const closing = started.app.close()
-        await new Promise((resolve) => setTimeout(resolve, 20))
-        const newConnection = fetch(`${started.baseUrl}/slow`).then(
+        await vi.waitFor(() => expect(started.app.getHttpServer().listening).toBe(false))
+        const newConnection = await fetch(`${started.baseUrl}/slow`).then(
             () => "conectou",
             () => "recusou",
         )
+        releaseRequest.open()
 
         const response = await inFlight
         expect(response.status).toBe(200)
         expect(await response.json()).toEqual({ done: true })
-        expect(await newConnection).toBe("recusou")
+        expect(newConnection).toBe("recusou")
         await closing
     })
 })
