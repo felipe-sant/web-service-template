@@ -35,6 +35,23 @@ describe("validateEnvironment", () => {
         )
     })
 
+    it("usa o nível de log log quando LOG_LEVEL está ausente ou vazia", () => {
+        expect(validateEnvironment(VALID_ENVIRONMENT).LOG_LEVEL).toBe("log")
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, LOG_LEVEL: "" }).LOG_LEVEL).toBe("log")
+    })
+
+    it.each(["error", "warn", "log", "debug", "verbose"])("aceita LOG_LEVEL %s", (value) => {
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, LOG_LEVEL: value }).LOG_LEVEL).toBe(
+            value,
+        )
+    })
+
+    it.each(["info", "ERROR", "fatal", "trace"])("recusa LOG_LEVEL inválida: %s", (value) => {
+        expect(() => validateEnvironment({ ...VALID_ENVIRONMENT, LOG_LEVEL: value })).toThrow(
+            `LOG_LEVEL inválida: "${value}" (error, warn, log, debug ou verbose)`,
+        )
+    })
+
     it("aceita os limites da faixa de portas", () => {
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "1" }).PORT).toBe(1)
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "65535" }).PORT).toBe(65535)
