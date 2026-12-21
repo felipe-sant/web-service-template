@@ -1,10 +1,12 @@
+import { ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { AppModule } from "./app.module.js"
-import resolvePort from "./config/resolvePort.js"
+import type EnvironmentVariables from "./config/EnvironmentVariables.js"
 
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create(AppModule)
-    await app.listen(resolvePort(process.env))
+    const configService = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService)
+    await app.listen(configService.get("PORT", { infer: true }))
 }
 
 await bootstrap()

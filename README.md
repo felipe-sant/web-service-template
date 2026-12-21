@@ -28,7 +28,24 @@ Instala as dependências exatamente como estão no arquivo de travamento de vers
 | `npm run format:check` | Confere se o projeto está formatado, sem alterar nada.                       |
 | `npm test`             | Roda a suíte de testes uma vez, com o Vitest.                                |
 
-A aplicação escuta a porta da variável de ambiente `PORT` (3000 quando não definida) e não sobe se o valor for inválido.
+## Configuração
+
+A configuração vem de variáveis de ambiente, lidas pelo módulo de configuração do NestJS e validadas quando a aplicação sobe. Se um valor for inválido, a aplicação não sobe e a mensagem diz qual variável está errada.
+
+Para configurar localmente, copie o arquivo de exemplo e ajuste os valores:
+
+```
+cp .env.example .env
+```
+
+O arquivo `.env` é lido automaticamente quando existe e não vai para o repositório. Sem ele, valem as variáveis do sistema. Uma variável do sistema tem prioridade sobre a do `.env`.
+
+| Variável   | Descrição                         | Valores aceitos                       | Padrão      |
+| ---------- | --------------------------------- | ------------------------------------- | ----------- |
+| `PORT`     | Porta em que a aplicação escuta.  | Número inteiro de 1 a 65535.          | `3000`      |
+| `NODE_ENV` | Ambiente em que a aplicação roda. | `development`, `test` ou `production` | obrigatória |
+
+`PORT` vazia vale como não definida. `NODE_ENV` não tem padrão: sem ela a aplicação não sobe e a mensagem diz o que falta. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
 
 Cada comando de checagem termina com falha quando encontra um problema e mostra o arquivo e o motivo.
 
