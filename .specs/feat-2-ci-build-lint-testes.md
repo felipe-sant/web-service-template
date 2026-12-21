@@ -26,6 +26,10 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - RN-10: O README é novo e traz uma seção que explica como rodar build, lint e testes localmente. Fonte: usuário.
 - RN-11: Sem comentários no código e nos arquivos de configuração, sem segredos e sem lógica de negócio. Fonte: padrão de código e Product Owner.
 - RN-12: Quando uma etapa do CI falha, as etapas seguintes são puladas e aparecem como puladas no resultado. Fonte: Product Owner (a issue não define; o padrão foi mantido).
+- RN-13: O CI também confere os tipos de todo o código, inclusive dos testes, numa etapa própria antes do build, igual ao comando que o README manda rodar localmente. Fonte: usuário (sugestão do Reviewer aprovada).
+- RN-14: Quando chega um commit novo no mesmo pull request (ou na mesma branch), a execução anterior do CI que ainda está rodando é cancelada, e toda execução tem um limite de tempo. Fonte: usuário (sugestão do Reviewer aprovada).
+- RN-15: A configuração do lint usa a forma atual recomendada pela ferramenta, sem mudar nenhuma regra nem o resultado do lint. Fonte: usuário (sugestão do Reviewer aprovada).
+- RN-16: A descrição do projeto não aponta para um arquivo de entrada que não existe. Fonte: usuário (sugestão do Reviewer aprovada, incluída mesmo estando fora do escopo original).
 
 ## Critérios de aceite
 
@@ -35,16 +39,21 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - CA-04: QUANDO quem desenvolve roda o comando de testes ENTÃO o sistema DEVE rodar a suíte uma vez, sem ficar observando arquivos, e mostrar o teste de exemplo passando. Cobre RN-02, RN-03.
 - CA-05: QUANDO um teste falha ENTÃO o comando de testes DEVE terminar com falha e mostrar qual teste falhou e o valor esperado e o recebido. Cobre RN-02, RN-05.
 - CA-06: QUANDO o código tem erro de tipo ENTÃO o comando de build DEVE terminar com falha e mostrar o arquivo e a linha do erro. Cobre RN-02, RN-05.
-- CA-07: QUANDO um pull request é aberto, atualizado com novo commit ou reaberto, para qualquer branch ENTÃO o CI DEVE rodar instalação, build, lint e testes. Cobre RN-04.
-- CA-08: QUANDO há um push na main (inclusive o merge de um pull request) ENTÃO o CI DEVE rodar build, lint e testes. Cobre RN-04.
+- CA-07: QUANDO um pull request é aberto, atualizado com novo commit ou reaberto, para qualquer branch ENTÃO o CI DEVE rodar instalação, typecheck, build, lint e testes. Cobre RN-04, RN-13.
+- CA-08: QUANDO há um push na main (inclusive o merge de um pull request) ENTÃO o CI DEVE rodar typecheck, build, lint e testes. Cobre RN-04, RN-13.
 - CA-09: QUANDO há push numa branch que não é a main e sem pull request aberto ENTÃO o CI NÃO DEVE rodar. Cobre RN-04.
-- CA-10: QUANDO build, lint e testes passam no CI ENTÃO a checagem DEVE aparecer verde no pull request. Cobre RN-05.
-- CA-11: QUANDO uma das etapas falha no CI ENTÃO a checagem DEVE aparecer vermelha, e o resultado DEVE mostrar build, lint e testes como etapas separadas, com nome, deixando claro qual delas falhou e a mensagem de erro dela, e as etapas seguintes DEVEM aparecer como puladas. Cobre RN-05, RN-12.
+- CA-10: QUANDO typecheck, build, lint e testes passam no CI ENTÃO a checagem DEVE aparecer verde no pull request. Cobre RN-05.
+- CA-11: QUANDO uma das etapas falha no CI ENTÃO a checagem DEVE aparecer vermelha, e o resultado DEVE mostrar typecheck, build, lint e testes como etapas separadas, com nome, deixando claro qual delas falhou e a mensagem de erro dela, e as etapas seguintes DEVEM aparecer como puladas. Cobre RN-05, RN-12.
 - CA-12: QUANDO o CI instala as dependências ENTÃO ele DEVE usar a instalação limpa a partir do arquivo de travamento, falhando se o arquivo estiver desatualizado em relação à lista de dependências. Cobre RN-06, RN-09.
 - CA-13: QUANDO o CI roda ENTÃO ele DEVE usar a versão do Node registrada no projeto (26). Cobre RN-07.
 - CA-14: QUANDO quem desenvolve usa Node 22.13 ou mais novo ENTÃO os três comandos DEVEM rodar sem erro. Cobre RN-08.
 - CA-15: QUANDO alguém lê o README ENTÃO ele DEVE encontrar a versão do Node esperada, como instalar as dependências e como rodar build, lint e testes, com o que cada comando faz. Cobre RN-10.
 - CA-16: QUANDO se procura no código e nos arquivos de configuração novos ENTÃO não DEVE haver comentários, segredos nem valores de ambiente reais. Cobre RN-11.
+- CA-17: QUANDO há um erro de tipo dentro de um arquivo de teste ENTÃO o CI DEVE ficar vermelho, com a etapa Typecheck marcada como falha e mostrando o arquivo e a linha do erro. Cobre RN-05, RN-13.
+- CA-18: QUANDO chega um commit novo num pull request cujo CI ainda está rodando ENTÃO a execução anterior DEVE ser cancelada e só a nova deve seguir. Cobre RN-14.
+- CA-19: QUANDO uma execução do CI passa do limite de tempo ENTÃO ela DEVE ser interrompida e aparecer como falha. Cobre RN-14.
+- CA-20: QUANDO a configuração do lint é trocada para a forma atual ENTÃO o lint DEVE continuar passando no código atual e continuar falhando com um tipo genérico demais proibido, como em CA-02 e CA-03. Cobre RN-15.
+- CA-21: QUANDO se lê a descrição do projeto ENTÃO ela NÃO DEVE apontar para um arquivo de entrada inexistente, e instalação, build, lint e testes DEVEM continuar funcionando. Cobre RN-16.
 
 ## Critérios de sucesso
 
@@ -65,8 +74,8 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 ## Desenho
 
 - Contrato fixado por esta especificação, para todas as tarefas: os comandos são `npm run build`, `npm run typecheck`, `npm run lint` e `npm test`; a versão do Node fica em `.nvmrc` com `26`; `engines.node` no `package.json` é `>=22.13.0`; a instalação é `npm ci`. O README (T6) e o workflow (T5) usam só esses nomes, por isso podem rodar em paralelo com as demais.
-- Ferramentas: TypeScript compila de `src/` para `dist/` (já ignorada no `.gitignore`), sem levar os arquivos de teste para `dist/`; o typecheck confere todos os arquivos, inclusive os testes, sem gerar saída. ESLint usa configuração plana com as regras recomendadas do ESLint e do typescript-eslint, ignorando `dist/`. Vitest roda em modo único (`vitest run`).
-- CI: um workflow do GitHub Actions com gatilhos `pull_request` (todas as branches) e `push` na `main`, um job em `ubuntu-latest` com os passos: baixar o código, preparar o Node lendo o `.nvmrc` com cache do npm, `npm ci`, `npm run build`, `npm run lint`, `npm test`, cada um como passo com nome próprio. O job para na primeira etapa que falha e as seguintes aparecem como puladas (RN-12, confirmado pelo Product Owner).
+- Ferramentas: TypeScript compila de `src/` para `dist/` (já ignorada no `.gitignore`), sem levar os arquivos de teste para `dist/`; o typecheck confere todos os arquivos, inclusive os testes, sem gerar saída. ESLint usa configuração plana com as regras recomendadas do ESLint e do typescript-eslint, ignorando `dist/`, montada com `defineConfig` de `eslint/config` (o `tseslint.config(...)` está obsoleto no typescript-eslint 8.76). Vitest roda em modo único (`vitest run`).
+- CI: um workflow do GitHub Actions com gatilhos `pull_request` (todas as branches) e `push` na `main`, um job em `ubuntu-latest` com os passos: baixar o código, preparar o Node lendo o `.nvmrc` com cache do npm, `npm ci`, `npm run typecheck`, `npm run build`, `npm run lint`, `npm test`, cada um como passo com nome próprio (o Typecheck entrou depois da revisão, porque o build deixa os testes de fora e o Vitest não confere tipos, então um erro de tipo num teste passava no CI). O workflow tem `concurrency` agrupando por pull request ou ref com `cancel-in-progress`, e o job tem `timeout-minutes`. O job para na primeira etapa que falha e as seguintes aparecem como puladas (RN-12, confirmado pelo Product Owner).
 - Instalação no CI: a dependência já existente `@felipe-sant/claude-kit` não tem script de instalação que rode como dependência (só `prepare`, que vale para o próprio pacote dele), então o `npm ci` no CI não executa nada além de instalar.
 - Typecheck: medido em cerca de 1 s com o esqueleto. Não é `Typecheck lento`, então fica no gate de cada tarefa.
 
@@ -79,6 +88,8 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate de fase 2 e 3 (uma vez, antes do reviewer): `npm ci && npm run build && npm run typecheck && npm run lint && npm test`, todos com sucesso.
 - Fase 4 (sequencial): T7, depois de T4, T5 e T6 commitadas e da branch enviada com o pull request aberto.
 - Gate de fase 4: checagem do CI verde no pull request principal e prova do vermelho registrada a partir do pull request descartável, já fechado.
+- Fase 5 (mudanças da revisão, aprovadas pelo usuário): T8 [P], T9 [P] e T11 [P] ao mesmo tempo, cada uma em arquivos diferentes; T10 só depois do commit da T8, porque as duas mexem no workflow.
+- Gate de fase 5 (uma vez, antes do reviewer): `npm ci && npm run typecheck && npm run build && npm run lint && npm test`, todos com sucesso; depois, o envio da branch e a checagem do CI verde de novo no pull request #5, com a etapa Typecheck aparecendo.
 
 ## Tarefas
 
@@ -187,6 +198,64 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Teste: e2e manual no GitHub.
 - Gate: checagem verde no último commit do pull request principal e pull request descartável fechado.
 - Modelo: padrao.
+- Status: feita. Pull request principal #5 (rascunho): https://github.com/felipe-sant/web-service-template/pull/5. Execução verde: https://github.com/felipe-sant/web-service-template/actions/runs/50699424871. Execução vermelha no pull request descartável #6, fechado sem merge: https://github.com/felipe-sant/web-service-template/actions/runs/50699539331 (Instala as dependências, Build e Lint passaram; Testes falhou com o motivo visível). Branch descartável apagada, local e remota.
+
+
+### T8 [P] Adiciona a etapa Typecheck no CI
+- O quê: acrescenta ao workflow a etapa `Typecheck` (`npm run typecheck`) depois da instalação e antes do Build.
+- Onde: `.github/workflows/ci.yml`.
+- Dev: Dev Ops.
+- Depende de: nada (T5 já commitada).
+- Reaproveita: o script `typecheck` de T1 e o workflow de T5.
+- Atende: RN-05, RN-13; CA-07, CA-08, CA-10, CA-11, CA-17.
+- Pronto quando: o workflow tem o passo nomeado `Typecheck` entre `Instala as dependências` e `Build`; localmente, um erro de tipo proposital num arquivo de teste faz `npm run typecheck` falhar com arquivo e linha e `npm run build` passar, provando a lacuna (conferido e desfeito, sem commit). A prova no CI fica no gate de fase 5.
+- Teste: nenhum automatizado (configuração); a prova é a conferência local acima.
+- Gate: `npm run typecheck && npm run lint` e conferência do passo no arquivo.
+- Commit: `Chore :see_no_evil: [#2] Adiciona a etapa de typecheck no CI`.
+- Modelo: economico.
+- Status: pendente.
+
+### T9 [P] Troca a configuração do ESLint para defineConfig
+- O quê: troca `tseslint.config(...)` por `defineConfig` de `eslint/config`, mantendo as mesmas regras e o mesmo `ignores`.
+- Onde: `eslint.config.js`.
+- Dev: Dev Ops.
+- Depende de: nada.
+- Reaproveita: a configuração de T3.
+- Atende: RN-15; CA-02, CA-03, CA-20.
+- Pronto quando: `npm run lint` passa no código atual; um `any` explícito proposital em `src/` falha pela regra `no-explicit-any` com arquivo e linha (conferido e desfeito, sem commit); `dist/` continua ignorada; nenhuma dependência nova (o `eslint/config` vem do `eslint` já instalado).
+- Teste: nenhum automatizado (configuração); a prova é a conferência acima.
+- Gate: `npm run typecheck && npm run lint`.
+- Commit: `Refactor :recycle: [#2] Troca a configuração do ESLint para defineConfig`.
+- Modelo: economico.
+- Status: pendente.
+
+### T10 Adiciona cancelamento de execuções antigas e limite de tempo ao CI
+- O quê: acrescenta ao workflow `concurrency` com `cancel-in-progress`, agrupando pelo pull request ou, sem pull request, pela ref, e `timeout-minutes` no job.
+- Onde: `.github/workflows/ci.yml`.
+- Dev: Dev Ops.
+- Depende de: T8 commitada (mesmo arquivo; só começa depois do commit da T8).
+- Reaproveita: o workflow de T5 e T8.
+- Atende: RN-14; CA-18, CA-19.
+- Detalhes: o grupo inclui o nome do workflow e o número do pull request, caindo para a ref em push na main, para que pushes na main não cancelem pull requests e vice-versa. O valor do `timeout-minutes` fica com folga sobre o tempo da execução verde de T7 e é registrado no relato da tarefa.
+- Pronto quando: o arquivo tem `concurrency` com `cancel-in-progress: true` e um grupo que separa pull requests da main, e o job tem `timeout-minutes`; YAML válido. O cancelamento real é observado no pull request #5 se houver dois envios seguidos; senão, fica registrado como não testado.
+- Teste: nenhum localmente; conferência no GitHub no gate de fase 5.
+- Gate: `npm run typecheck && npm run lint` e conferência do arquivo contra os critérios.
+- Commit: `Chore :see_no_evil: [#2] Adiciona cancelamento e limite de tempo ao CI`.
+- Modelo: padrao.
+- Status: pendente.
+
+### T11 [P] Remove o arquivo de entrada inexistente do package.json
+- O quê: remove o campo `"main": "index.js"` do `package.json`, porque esse arquivo não existe.
+- Onde: `package.json` (só esse campo; o `package-lock.json` não muda).
+- Dev: Dev Ops.
+- Depende de: nada.
+- Reaproveita: nada.
+- Atende: RN-16; CA-21.
+- Pronto quando: o campo não existe mais; `npm ci` roda sem erro e `git diff --exit-code package-lock.json` não mostra diferença.
+- Teste: nenhum (configuração).
+- Gate: `npm ci && git diff --exit-code package-lock.json && npm run typecheck && npm run lint`.
+- Commit: `Build :rocket: [#2] Remove o arquivo de entrada inexistente do package.json`.
+- Modelo: economico.
 - Status: pendente.
 
 ## Dúvidas
@@ -197,3 +266,4 @@ Nenhuma. Decisões registradas na aprovação (2026-12-20):
 - Node 26 no CI, lido do `.nvmrc`; localmente `engines` a partir de 22.13. Confirmado pelo usuário.
 - Quando uma etapa do CI falha, as seguintes são puladas (RN-12). Confirmado pelo Product Owner: a issue não define, e o padrão fica.
 - Formatador (Prettier) e checagem de formatação ficam fora do escopo e viram uma issue separada. Decidido pelo usuário.
+- Mudanças da revisão (T8 a T11, RN-13 a RN-16, CA-17 a CA-21) aprovadas pelo usuário em 2026-12-20, depois da revisão do código: typecheck no CI, cancelamento e limite de tempo, configuração do lint na forma atual e remoção do arquivo de entrada inexistente.
