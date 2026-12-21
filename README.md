@@ -21,7 +21,7 @@ Instala as dependências exatamente como estão no arquivo de travamento de vers
 | ------------------- | ---------------------------------------------------------------------- |
 | `npm run build`     | Compila o código TypeScript e gera a saída na pasta `dist/`.           |
 | `npm run typecheck` | Confere os tipos de todos os arquivos, inclusive os testes, sem gerar saída. |
-| `npm run lint`      | Aponta problemas de código com o ESLint.                               |
+| `npm run lint`      | Aponta problemas de código com o oxlint (configuração em `.oxlintrc.json`). |
 | `npm test`          | Roda a suíte de testes uma vez, com o Vitest.                          |
 
 Cada comando termina com falha quando encontra um problema e mostra o arquivo e o motivo.
