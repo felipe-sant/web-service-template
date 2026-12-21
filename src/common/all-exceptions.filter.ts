@@ -1,4 +1,4 @@
-import { Catch, HttpException, HttpStatus, Logger } from "@nestjs/common"
+import { Catch, HttpException, HttpStatus, Logger, NotFoundException } from "@nestjs/common"
 import type { ArgumentsHost, ExceptionFilter } from "@nestjs/common"
 import { HttpAdapterHost } from "@nestjs/core"
 import type ErrorResponse from "@/types/errors/ErrorResponse.types.js"
@@ -6,6 +6,13 @@ import type FieldError from "@/types/errors/FieldError.types.js"
 
 const INTERNAL_ERROR_MESSAGE = "Erro interno do servidor"
 const MESSAGE_SEPARATOR = "; "
+const FIRST_SERVER_ERROR_STATUS = 500
+const ROUTE_NOT_FOUND_MESSAGE = "Rota não encontrada"
+const ROUTE_NOT_FOUND_PATTERN = /^Cannot [A-Z]+ \//
+const INVALID_JSON_MESSAGE = "Corpo da requisição com JSON inválido"
+const INVALID_URL_MESSAGE = "Endereço da requisição inválido"
+const PAYLOAD_TOO_LARGE_MESSAGE = "Corpo da requisição grande demais"
+const UNPROCESSABLE_REQUEST_MESSAGE = "Requisição não pôde ser processada"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null
@@ -32,6 +39,34 @@ function extractFieldErrors(body: unknown): FieldError[] | undefined {
     return undefined
 }
 
+function statusCodeOf(cause: unknown): number | undefined {
+    if (isRecord(cause) && typeof cause.statusCode === "number") {
+        return cause.statusCode
+    }
+    return undefined
+}
+
+function frameworkMessage(exception: HttpException, message: string): string {
+    const { cause } = exception
+    if (cause instanceof SyntaxError) {
+        return INVALID_JSON_MESSAGE
+    }
+    if (cause instanceof URIError) {
+        return INVALID_URL_MESSAGE
+    }
+    const causeStatus = statusCodeOf(cause)
+    if (causeStatus === HttpStatus.PAYLOAD_TOO_LARGE) {
+        return PAYLOAD_TOO_LARGE_MESSAGE
+    }
+    if (causeStatus !== undefined) {
+        return UNPROCESSABLE_REQUEST_MESSAGE
+    }
+    if (exception instanceof NotFoundException && ROUTE_NOT_FOUND_PATTERN.test(message)) {
+        return ROUTE_NOT_FOUND_MESSAGE
+    }
+    return message
+}
+
 @Catch()
 class AllExceptionsFilter implements ExceptionFilter {
     private readonly logger = new Logger(AllExceptionsFilter.name)
@@ -51,9 +86,13 @@ class AllExceptionsFilter implements ExceptionFilter {
         if (exception instanceof HttpException) {
             const status = exception.getStatus()
             const response = exception.getResponse()
-            const message = toText(
-                isRecord(response) ? response.message : response,
-                exception.message,
+            if (status >= FIRST_SERVER_ERROR_STATUS) {
+                this.logUnexpected(exception, request, path)
+                return { statusCode: status, message: INTERNAL_ERROR_MESSAGE, path }
+            }
+            const message = frameworkMessage(
+                exception,
+                toText(isRecord(response) ? response.message : response, exception.message),
             )
             const errors = extractFieldErrors(response)
             return errors === undefined

@@ -1,4 +1,5 @@
 import {
+    BadGatewayException,
     BadRequestException,
     ConflictException,
     Controller,
@@ -44,6 +45,11 @@ class FailuresController {
         throw new ConflictException("Já existe")
     }
 
+    @Get("bad-gateway")
+    badGateway(): never {
+        throw new BadGatewayException("falha no servico interno xyz")
+    }
+
     @Get("unexpected")
     unexpected(): never {
         throw new Error(SECRET_DETAIL)
@@ -87,7 +93,7 @@ describe("erros padronizados", () => {
         expect(response.status).toBe(404)
         expect(response.body).toEqual({
             statusCode: 404,
-            message: "Cannot GET /nao-existe",
+            message: "Rota não encontrada",
             path: "/nao-existe",
         })
     })
@@ -98,7 +104,7 @@ describe("erros padronizados", () => {
         expect(response.status).toBe(404)
         expect(response.body).toEqual({
             statusCode: 404,
-            message: "Cannot DELETE /examples",
+            message: "Rota não encontrada",
             path: "/examples",
         })
     })
@@ -112,9 +118,46 @@ describe("erros padronizados", () => {
         expect(response.status).toBe(400)
         expect(response.body).toEqual({
             statusCode: 400,
-            message: expect.any(String),
+            message: "Corpo da requisição com JSON inválido",
             path: "/examples",
         })
+        expect(response.text).not.toContain("nome")
+    })
+
+    it("não repete a consulta na mensagem de rota inexistente", async () => {
+        const response = await request(app.getHttpServer()).get("/nao-existe?token=abc")
+
+        expect(response.status).toBe(404)
+        expect(response.text).not.toContain("abc")
+        expect(response.body.path).toBe("/nao-existe")
+    })
+
+    it("responde 413 com mensagem fixa em português para corpo grande demais", async () => {
+        const response = await request(app.getHttpServer())
+            .post("/examples")
+            .set("content-type", "application/json")
+            .send(JSON.stringify({ name: "a".repeat(200_000), quantity: 1 }))
+
+        expect(response.status).toBe(413)
+        expect(response.body).toEqual({
+            statusCode: 413,
+            message: "Corpo da requisição grande demais",
+            path: "/examples",
+        })
+    })
+
+    it("usa a mensagem genérica e registra no log em HttpException 5xx lançada pelo código", async () => {
+        const logError = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined)
+
+        const response = await request(app.getHttpServer()).get("/failures/bad-gateway")
+
+        expect(response.status).toBe(502)
+        expect(response.body).toEqual({
+            statusCode: 502,
+            message: "Erro interno do servidor",
+            path: "/failures/bad-gateway",
+        })
+        expect(logError).toHaveBeenCalledTimes(1)
     })
 
     it("lista os campos inválidos nos erros de validação", async () => {
@@ -134,11 +177,11 @@ describe("erros padronizados", () => {
     })
 
     it("escreve as mensagens de validação em português", async () => {
-        const body = await request(app.getHttpServer())
+        const response = await request(app.getHttpServer())
             .post("/examples")
             .send({ name: " ", quantity: "2", admin: true })
-        expect(body.body.message).toBe("Requisição inválida")
-        expect(body.body.errors).toEqual(
+        expect(response.body.message).toBe("Requisição inválida")
+        expect(response.body.errors).toEqual(
             expect.arrayContaining([
                 { field: "name", message: "name não pode ter só espaços" },
                 { field: "quantity", message: "quantity deve ser um número inteiro" },
