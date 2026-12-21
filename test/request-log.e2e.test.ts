@@ -1,5 +1,6 @@
 import { Controller, Get, Logger, NotFoundException, Post } from "@nestjs/common"
 import type { INestApplication } from "@nestjs/common"
+import http from "node:http"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -17,6 +18,12 @@ class ProbeController {
     @Get("crash")
     crash(): never {
         throw new Error("falha-interna")
+    }
+
+    @Get("slow")
+    async slow(): Promise<{ ok: true }> {
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        return { ok: true }
     }
 
     @Post("login")
@@ -94,18 +101,36 @@ describe("log de requisições", () => {
         expect(requestLines(warnSpy)).toEqual([expect.objectContaining({ statusCode: 404 })])
     })
 
-    it("registra 5xx em nível error sem a pilha na linha de requisição", async () => {
+    it("registra 5xx em nível error só com os campos da requisição, sem a pilha", async () => {
         await request(app.getHttpServer()).get("/probe/crash")
 
-        const lines = requestLines(errorSpy)
-        expect(lines).toEqual([expect.objectContaining({ path: "/probe/crash", statusCode: 500 })])
-        expect(lines[0]).toStrictEqual({
-            method: "GET",
-            path: "/probe/crash",
-            statusCode: 500,
-            durationMs: expect.any(Number),
-        })
+        expect(errorSpy.mock.calls.filter(isRequestLogCall)).toEqual([
+            [
+                {
+                    method: "GET",
+                    path: "/probe/crash",
+                    statusCode: 500,
+                    durationMs: expect.any(Number),
+                },
+            ],
+        ])
         expect(requestLines(logSpy)).toEqual([])
+    })
+
+    it("registra uma única linha quando o cliente cancela a requisição", async () => {
+        await app.listen(0)
+        const baseUrl = await app.getUrl()
+
+        const clientRequest = http.get(`${baseUrl}/probe/slow`)
+        clientRequest.on("error", () => undefined)
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        clientRequest.destroy()
+        await new Promise((resolve) => setTimeout(resolve, 400))
+
+        const lines = [...requestLines(logSpy), ...requestLines(warnSpy), ...requestLines(errorSpy)]
+        expect(lines).toEqual([
+            { method: "GET", path: "/probe/slow", statusCode: 499, durationMs: expect.any(Number) },
+        ])
     })
 
     it("não registra corpo, cabeçalhos nem a consulta", async () => {

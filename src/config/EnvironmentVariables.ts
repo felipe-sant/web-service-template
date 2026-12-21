@@ -1,13 +1,12 @@
 import { Transform } from "class-transformer"
 import { IsIn, IsInt } from "class-validator"
 import type { ValidationArguments } from "class-validator"
+import ALLOWED_LOG_LEVELS from "./allowedLogLevels.js"
+import DEFAULT_LOG_LEVEL from "./defaultLogLevel.js"
 import DEFAULT_PORT from "./defaultPort.js"
 import resolvePort from "./resolvePort.js"
 
 const ALLOWED_NODE_ENVS = ["development", "test", "production"] as const
-
-const ALLOWED_LOG_LEVELS = ["error", "warn", "log", "debug", "verbose"] as const
-const DEFAULT_LOG_LEVEL = "log"
 
 const PORT_RULE = "inteiro de 1 a 65535"
 const NODE_ENV_RULE = "development, test ou production"

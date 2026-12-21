@@ -3,6 +3,7 @@ import { Logger } from "@nestjs/common"
 const REQUEST_LOG_CONTEXT = "HTTP"
 const CLIENT_ERROR_STATUS = 400
 const SERVER_ERROR_STATUS = 500
+const CLIENT_CLOSED_REQUEST_STATUS = 499
 const NANOSECONDS_PER_MILLISECOND = 1_000_000n
 
 type RequestLike = {
@@ -12,7 +13,8 @@ type RequestLike = {
 
 type ResponseLike = {
     statusCode: number
-    on(event: "finish", listener: () => void): unknown
+    writableFinished: boolean
+    on(event: "finish" | "close", listener: () => void): unknown
 }
 
 function createRequestLogger(): (
@@ -23,24 +25,33 @@ function createRequestLogger(): (
     const logger = new Logger(REQUEST_LOG_CONTEXT)
     return (request, response, next) => {
         const startedAt = process.hrtime.bigint()
-        response.on("finish", () => {
+        let alreadyLogged = false
+        const logOnce = (): void => {
+            if (alreadyLogged) {
+                return
+            }
+            alreadyLogged = true
             const durationMs = Number(
                 (process.hrtime.bigint() - startedAt) / NANOSECONDS_PER_MILLISECOND,
             )
             const line = {
                 method: request.method,
                 path: request.originalUrl.split("?")[0] ?? "",
-                statusCode: response.statusCode,
+                statusCode: response.writableFinished
+                    ? response.statusCode
+                    : CLIENT_CLOSED_REQUEST_STATUS,
                 durationMs,
             }
-            if (response.statusCode >= SERVER_ERROR_STATUS) {
+            if (line.statusCode >= SERVER_ERROR_STATUS) {
                 logger.error(line)
-            } else if (response.statusCode >= CLIENT_ERROR_STATUS) {
+            } else if (line.statusCode >= CLIENT_ERROR_STATUS) {
                 logger.warn(line)
             } else {
                 logger.log(line)
             }
-        })
+        }
+        response.on("finish", logOnce)
+        response.on("close", logOnce)
         next()
     }
 }
