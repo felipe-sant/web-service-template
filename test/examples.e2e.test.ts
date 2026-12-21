@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import configureApp from "@/common/configureApp.js"
 import { ExamplesModule } from "@/modules/examples/examples.module.js"
 
+function errorFields(body: { errors?: { field: string }[] }): string[] {
+    return (body.errors ?? []).map((error) => error.field)
+}
+
 describe("validação global de entrada", () => {
     let app: INestApplication
 
@@ -37,7 +41,7 @@ describe("validação global de entrada", () => {
                 .send({ name: "Caneta", quantity: 2, admin: true })
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("admin")
+            expect(errorFields(response.body)).toContain("admin")
         })
 
         it("recusa corpo com campos inválidos e diz quais são", async () => {
@@ -46,18 +50,18 @@ describe("validação global de entrada", () => {
                 .send({ name: "", quantity: 0 })
 
             expect(response.status).toBe(400)
-            const messages = JSON.stringify(response.body.message)
-            expect(messages).toContain("name")
-            expect(messages).toContain("quantity")
+            const fields = errorFields(response.body)
+            expect(fields).toContain("name")
+            expect(fields).toContain("quantity")
         })
 
         it("recusa corpo sem campos obrigatórios", async () => {
             const response = await request(app.getHttpServer()).post("/examples").send({})
 
             expect(response.status).toBe(400)
-            const messages = JSON.stringify(response.body.message)
-            expect(messages).toContain("name")
-            expect(messages).toContain("quantity")
+            const fields = errorFields(response.body)
+            expect(fields).toContain("name")
+            expect(fields).toContain("quantity")
         })
 
         it.each([" ", "   ", "\t"])("recusa name só com espaços: %j", async (value) => {
@@ -66,7 +70,7 @@ describe("validação global de entrada", () => {
                 .send({ name: value, quantity: 1 })
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("name")
+            expect(errorFields(response.body)).toContain("name")
         })
 
         it("aceita name com 100 caracteres", async () => {
@@ -83,7 +87,7 @@ describe("validação global de entrada", () => {
                 .send({ name: "a".repeat(101), quantity: 1 })
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("name")
+            expect(errorFields(response.body)).toContain("name")
         })
 
         it("recusa número enviado como texto no corpo", async () => {
@@ -92,7 +96,7 @@ describe("validação global de entrada", () => {
                 .send({ name: "Caneta", quantity: "2" })
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("quantity")
+            expect(errorFields(response.body)).toContain("quantity")
         })
     })
 
@@ -108,7 +112,7 @@ describe("validação global de entrada", () => {
             const response = await request(app.getHttpServer()).get(`/examples/${value}`)
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("id")
+            expect(errorFields(response.body)).toContain("id")
         })
     })
 
@@ -138,14 +142,14 @@ describe("validação global de entrada", () => {
             const response = await request(app.getHttpServer()).get(`/examples?limit=${value}`)
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("limit")
+            expect(errorFields(response.body)).toContain("limit")
         })
 
         it("recusa parâmetro de consulta desconhecido", async () => {
             const response = await request(app.getHttpServer()).get("/examples?page=1")
 
             expect(response.status).toBe(400)
-            expect(JSON.stringify(response.body.message)).toContain("page")
+            expect(errorFields(response.body)).toContain("page")
         })
     })
 })
