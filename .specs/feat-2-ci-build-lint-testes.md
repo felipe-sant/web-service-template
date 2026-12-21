@@ -116,7 +116,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run build`.
 - Commit: `Build :rocket: [#2] Adiciona a configuração do TypeScript`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit ade869e. Gate: o build gera `dist/` sem os testes; um erro de tipo proposital fez o build falhar com arquivo e linha (arquivo temporário, desfeito). Gate de fase passou.
 
 ### T3 [P] Configura o ESLint
 - O quê: cria a configuração plana do ESLint com as regras recomendadas do ESLint e do typescript-eslint, ignorando `dist/`.
@@ -130,7 +130,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run lint`.
 - Commit: `Build :rocket: [#2] Adiciona a configuração do ESLint`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit b7b6b20. Gate: um `any` proposital fez o lint falhar pela regra `no-explicit-any` (desfeito). Gate de fase passou.
 
 ### T4 Adiciona o teste de exemplo e o código que ele cobre
 - O quê: cria uma função pura e mínima de exemplo e o teste dela, escrito primeiro e visto falhar.
@@ -144,7 +144,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm test && npm run lint && npm run build`.
 - Commit: `Test :test_tube: [#2] Adiciona teste de exemplo da suíte`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit c712b66. Gate: TDD, o teste falhou primeiro com "Cannot find module './saudacao.js'" e depois passou (1 teste). Gate de fase (`npm ci`, build, typecheck, lint e testes) passou.
 
 ### T5 [P] Cria o workflow de CI
 - O quê: cria o workflow do GitHub Actions que roda instalação, build, lint e testes em pull request e em push na main.
@@ -159,7 +159,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run lint` quando T2 e T3 já estiverem commitadas, e conferência do arquivo contra os critérios (gatilhos, passos nomeados, `.nvmrc`, `npm ci`). Não adicionar ferramenta nova só para validar o YAML.
 - Commit: `Chore :see_no_evil: [#2] Adiciona o CI com build, lint e testes`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 4745b8d. Gate: workflow conferido contra os critérios (gatilhos, passos nomeados, `.nvmrc`, `npm ci`); a prova real do CI fica na T7. Gate de fase passou.
 
 ### T6 [P] Cria o README com como rodar build, lint e testes
 - O quê: cria um README novo com apresentação curta do template e uma seção de como rodar localmente.
