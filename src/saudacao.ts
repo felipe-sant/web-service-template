@@ -1,3 +1,3 @@
 export function montarSaudacao(nome: string): string {
-  return `Olá, ${nome}!`;
+    return `Olá, ${nome}!`
 }

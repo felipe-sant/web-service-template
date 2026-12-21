@@ -1,16 +1,16 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "import", "unicorn", "oxc"],
-  "categories": {
-    "correctness": "error",
-    "suspicious": "error"
-  },
-  "rules": {
-    "typescript/no-explicit-any": "error",
-    "import/no-namespace": "error"
-  },
-  "ignorePatterns": ["dist/"],
-  "env": {
-    "builtin": true
-  }
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "import", "unicorn", "oxc"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error"
+    },
+    "rules": {
+        "typescript/no-explicit-any": "error",
+        "import/no-namespace": "error"
+    },
+    "ignorePatterns": ["dist/"],
+    "env": {
+        "builtin": true
+    }
 }
