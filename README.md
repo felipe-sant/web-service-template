@@ -40,10 +40,11 @@ cp .env.example .env
 
 O arquivo `.env` é lido automaticamente quando existe e não vai para o repositório. Sem ele, valem as variáveis do sistema. Uma variável do sistema tem prioridade sobre a do `.env`.
 
-| Variável   | Descrição                         | Valores aceitos                       | Padrão      |
-| ---------- | --------------------------------- | ------------------------------------- | ----------- |
-| `PORT`     | Porta em que a aplicação escuta.  | Número inteiro de 1 a 65535.          | `3000`      |
-| `NODE_ENV` | Ambiente em que a aplicação roda. | `development`, `test` ou `production` | obrigatória |
+| Variável    | Descrição                         | Valores aceitos                              | Padrão      |
+| ----------- | --------------------------------- | -------------------------------------------- | ----------- |
+| `PORT`      | Porta em que a aplicação escuta.  | Número inteiro de 1 a 65535.                 | `3000`      |
+| `NODE_ENV`  | Ambiente em que a aplicação roda. | `development`, `test` ou `production`        | obrigatória |
+| `LOG_LEVEL` | Nível de detalhe do log.          | `error`, `warn`, `log`, `debug` ou `verbose` | `log`       |
 
 `PORT` vazia vale como não definida. `NODE_ENV` não tem padrão: sem ela a aplicação não sobe e a mensagem diz o que falta. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
 
@@ -68,6 +69,22 @@ Todo erro da API sai no mesmo formato, inclusive rota inexistente e erro de vali
 - Para lançar um erro previsto, use as exceções prontas do NestJS: `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException` e `ConflictException`. O filtro global converte todas para o formato acima.
 - Um erro inesperado responde 500 com a mensagem "Erro interno do servidor", sem detalhes nem pilha. A pilha vai só para o log, pelo `Logger` do NestJS, sem o corpo da requisição.
 - O filtro e a validação são ligados no `configureApp`, usado pela aplicação e pelos testes de ponta a ponta.
+
+## Log de requisições
+
+Cada requisição gera uma linha de log em JSON, com apenas método, caminho (sem a consulta depois do `?`), código de resposta e tempo em milissegundos. Corpo, cabeçalhos e consulta nunca são registrados.
+
+```json
+{
+    "level": "log",
+    "message": { "method": "GET", "path": "/examples/1", "statusCode": 200, "durationMs": 3 },
+    "context": "HTTP"
+}
+```
+
+- Respostas de sucesso (2xx e 3xx) saem em `log`, erros de quem chama (4xx) em `warn` e erros do servidor (5xx) em `error`.
+- O `LOG_LEVEL` define o menor nível de gravidade que aparece: `warn` mostra `error` e `warn`, `log` (padrão) mostra também `log`, e assim por diante até `verbose`. Um valor inválido impede a aplicação de subir.
+- A pilha de um erro inesperado vai só para o log do erro, nunca para a linha de requisição nem para a resposta.
 
 ## Verificação automática (CI)
 
