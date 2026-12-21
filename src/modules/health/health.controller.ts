@@ -1,14 +1,14 @@
 import { Controller, Get } from "@nestjs/common"
-
-type HealthStatus = {
-    status: "ok"
-}
+import type HealthStatus from "@/types/health/HealthStatus.types.js"
+import { HealthService } from "./health.service.js"
 
 @Controller("health")
 class HealthController {
+    constructor(private readonly healthService: HealthService) {}
+
     @Get()
     check(): HealthStatus {
-        return { status: "ok" }
+        return this.healthService.check()
     }
 }
 
