@@ -2,9 +2,11 @@
   "name": "web-service-template",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "repository": {
     "type": "git",
@@ -18,6 +20,15 @@
   },
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
-    "@felipe-sant/claude-kit": "^1.4.1"
+    "@eslint/js": "^10.0.1",
+    "@felipe-sant/claude-kit": "^1.4.1",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

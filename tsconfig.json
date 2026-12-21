@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [],
+    "skipLibCheck": true,
+    "noEmit": false
+  },
+  "include": ["src"]
+}
