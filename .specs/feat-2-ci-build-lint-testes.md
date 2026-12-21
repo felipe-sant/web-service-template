@@ -1,6 +1,6 @@
 # Adicionar build, lint e testes rodando no CI a cada pull request
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/2-ci-build-lint-testes
@@ -310,6 +310,14 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: as três checagens verdes no último commit do pull request #5 e pull request descartável fechado.
 - Modelo: padrao.
 - Status: feita. Verde no pull request #5, commit 4269be7: Build https://github.com/felipe-sant/web-service-template/actions/runs/50700216005, Lint https://github.com/felipe-sant/web-service-template/actions/runs/50700215909, Testes https://github.com/felipe-sant/web-service-template/actions/runs/50700215902. Vermelho no pull request descartável #7, onde só Testes ficou vermelha: Testes https://github.com/felipe-sant/web-service-template/actions/runs/50700321976, Lint (verde) https://github.com/felipe-sant/web-service-template/actions/runs/50700321987, Build (verde) https://github.com/felipe-sant/web-service-template/actions/runs/50700322022. O #7 foi fechado sem merge, a branch e a worktree temporária foram removidas e a descrição do #5 foi atualizada.
+
+## Observações da entrega
+
+- Aprovada pelo Reviewer na terceira revisão, em 2026-12-20, sem achado que bloqueie.
+- Sugestão do Reviewer adiada por decisão do usuário: usar `${{ github.workflow }}` no grupo de `concurrency` no lugar do prefixo fixo, para que uma cópia futura de um workflow não cancele a checagem original.
+- Diferença entre o Desenho e a entrega: o Desenho e a T12 falam em grupo com `${{ github.workflow }}`, e a entrega usa um prefixo fixo por workflow (`build-`, `lint-` e `testes-`, seguidos do número do pull request ou da ref). O resultado é o mesmo: uma checagem não cancela as outras.
+- Não testado no GitHub: o caso em que a conferência de tipos falha e o lint aparece como pulado dentro da checagem Lint (CA-11 e CA-17). Foi provado só localmente.
+- Pendente depois do merge: conferir que o push na main dispara as três checagens e que elas ficam verdes (CA-08 e critério de sucesso). O usuário decidiu fazer o merge agora.
 
 ## Dúvidas
 
