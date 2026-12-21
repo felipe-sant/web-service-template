@@ -1,5 +1,5 @@
-import { Transform } from "class-transformer"
-import { IsArray, IsIn, IsInt, Min } from "class-validator"
+import { Expose, Transform } from "class-transformer"
+import { IsArray, IsBoolean, IsIn, IsInt, Min } from "class-validator"
 import type { ValidationArguments } from "class-validator"
 import ALLOWED_LOG_LEVELS from "./allowedLogLevels.js"
 import DEFAULT_LOG_LEVEL from "./defaultLogLevel.js"
@@ -16,6 +16,7 @@ const CORS_ORIGINS_RULE =
     "lista separada por vírgula de origens http ou https, sem caminho, como https://app.exemplo.com"
 const SHUTDOWN_TIMEOUT_RULE = "inteiro positivo, em milissegundos"
 const DIGITS_ONLY = /^\d+$/
+const DOCS_ENABLED_RULE = "true ou false"
 const LOG_LEVEL_RULE = "error, warn, log, debug ou verbose"
 
 function invalidValueMessage(
@@ -44,6 +45,22 @@ function parseShutdownTimeout(value: unknown): unknown {
     return typeof value === "string" && DIGITS_ONLY.test(value) ? Number(value) : value
 }
 
+function readNodeEnv(source: unknown): unknown {
+    return typeof source === "object" && source !== null && "NODE_ENV" in source
+        ? source.NODE_ENV
+        : undefined
+}
+
+function parseDocsEnabled(value: unknown, nodeEnv: unknown): unknown {
+    if (value === undefined || value === "") {
+        return nodeEnv !== "production"
+    }
+    if (value === "true") {
+        return true
+    }
+    return value === "false" ? false : value
+}
+
 function nodeEnvMessage({ value }: ValidationArguments): string {
     if (value === undefined || value === "") {
         return `NODE_ENV ausente (${NODE_ENV_RULE})`
@@ -67,6 +84,11 @@ class EnvironmentVariables {
     @IsInt({ message: invalidValueMessage("SHUTDOWN_TIMEOUT_MS", SHUTDOWN_TIMEOUT_RULE) })
     @Min(1, { message: invalidValueMessage("SHUTDOWN_TIMEOUT_MS", SHUTDOWN_TIMEOUT_RULE) })
     SHUTDOWN_TIMEOUT_MS: number = DEFAULT_SHUTDOWN_TIMEOUT_MS
+
+    @Expose()
+    @Transform(({ value, obj }) => parseDocsEnabled(value, readNodeEnv(obj)))
+    @IsBoolean({ message: invalidValueMessage("DOCS_ENABLED", DOCS_ENABLED_RULE) })
+    DOCS_ENABLED!: boolean
 
     @Transform(({ value }) => parseLogLevel(value))
     @IsIn(ALLOWED_LOG_LEVELS, { message: invalidValueMessage("LOG_LEVEL", LOG_LEVEL_RULE) })

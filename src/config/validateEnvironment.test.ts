@@ -112,6 +112,33 @@ describe("validateEnvironment", () => {
         },
     )
 
+    it.each([
+        ["development", true],
+        ["test", true],
+        ["production", false],
+    ])("liga a documentação por padrão conforme o ambiente: %s", (nodeEnv, expected) => {
+        expect(validateEnvironment({ NODE_ENV: nodeEnv }).DOCS_ENABLED).toBe(expected)
+        expect(validateEnvironment({ NODE_ENV: nodeEnv, DOCS_ENABLED: "" }).DOCS_ENABLED).toBe(
+            expected,
+        )
+    })
+
+    it.each([
+        ["production", "true", true],
+        ["development", "false", false],
+        ["test", "false", false],
+    ])("usa o valor definido em DOCS_ENABLED: %s %s", (nodeEnv, value, expected) => {
+        expect(validateEnvironment({ NODE_ENV: nodeEnv, DOCS_ENABLED: value }).DOCS_ENABLED).toBe(
+            expected,
+        )
+    })
+
+    it.each(["yes", "1", "TRUE", "False", " true"])("recusa DOCS_ENABLED inválida: %s", (value) => {
+        expect(() => validateEnvironment({ ...VALID_ENVIRONMENT, DOCS_ENABLED: value })).toThrow(
+            `DOCS_ENABLED inválida: "${value}" (true ou false)`,
+        )
+    })
+
     it("aceita os limites da faixa de portas", () => {
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "1" }).PORT).toBe(1)
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "65535" }).PORT).toBe(65535)
