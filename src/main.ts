@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core"
 import { AppModule } from "./app.module.js"
-import resolvePort from "./resolvePort.js"
+import resolvePort from "./config/resolvePort.js"
 
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create(AppModule)
