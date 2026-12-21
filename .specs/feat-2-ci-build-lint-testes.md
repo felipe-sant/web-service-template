@@ -213,7 +213,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run lint` e conferência do passo no arquivo.
 - Commit: `Chore :see_no_evil: [#2] Adiciona a etapa de typecheck no CI`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit ffadd26. Gate: erro de tipo proposital num arquivo de teste falhou no typecheck (TS2322, com arquivo e linha) com o build passando (desfeito). Gate de fase 5 passou; CI verde no pull request #5 com a etapa Typecheck: https://github.com/felipe-sant/web-service-template/actions/runs/50699872932.
 
 ### T9 [P] Troca a configuração do ESLint para defineConfig
 - O quê: troca `tseslint.config(...)` por `defineConfig` de `eslint/config`, mantendo as mesmas regras e o mesmo `ignores`.
@@ -227,7 +227,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run lint`.
 - Commit: `Refactor :recycle: [#2] Troca a configuração do ESLint para defineConfig`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit 287a5af. Gate: lint com `defineConfig` continua falhando no `any` proposital (desfeito) e passa no código atual. Gate de fase 5 passou.
 
 ### T10 Adiciona cancelamento de execuções antigas e limite de tempo ao CI
 - O quê: acrescenta ao workflow `concurrency` com `cancel-in-progress`, agrupando pelo pull request ou, sem pull request, pela ref, e `timeout-minutes` no job.
@@ -242,7 +242,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run lint` e conferência do arquivo contra os critérios.
 - Commit: `Chore :see_no_evil: [#2] Adiciona cancelamento e limite de tempo ao CI`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit dc4c91a. `concurrency` com `cancel-in-progress`, agrupado pelo número do pull request ou pela ref, e `timeout-minutes: 15`. Gate de fase 5 passou; CI verde no pull request #5: https://github.com/felipe-sant/web-service-template/actions/runs/50699872932. O cancelamento e o limite de tempo não foram observados na prática.
 
 ### T11 [P] Remove o arquivo de entrada inexistente do package.json
 - O quê: remove o campo `"main": "index.js"` do `package.json`, porque esse arquivo não existe.
@@ -256,7 +256,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm ci && git diff --exit-code package-lock.json && npm run typecheck && npm run lint`.
 - Commit: `Build :rocket: [#2] Remove o arquivo de entrada inexistente do package.json`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit 2426281. Gate: `main` removido do `package.json`, `npm ci` sem erro e lock sem diferença. Gate de fase 5 passou.
 
 ## Dúvidas
 
