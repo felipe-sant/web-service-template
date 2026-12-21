@@ -52,6 +52,66 @@ describe("validateEnvironment", () => {
         )
     })
 
+    it("usa nenhuma origem de CORS quando CORS_ORIGINS está ausente ou vazia", () => {
+        expect(validateEnvironment(VALID_ENVIRONMENT).CORS_ORIGINS).toEqual([])
+        expect(
+            validateEnvironment({ ...VALID_ENVIRONMENT, CORS_ORIGINS: "" }).CORS_ORIGINS,
+        ).toEqual([])
+    })
+
+    it("lê a lista de origens separada por vírgula e apara os espaços", () => {
+        const environment = validateEnvironment({
+            ...VALID_ENVIRONMENT,
+            CORS_ORIGINS: " https://app.exemplo.com , http://localhost:5173 ",
+        })
+
+        expect(environment.CORS_ORIGINS).toEqual([
+            "https://app.exemplo.com",
+            "http://localhost:5173",
+        ])
+    })
+
+    it.each([
+        "*",
+        "app.exemplo.com",
+        "ftp://app.exemplo.com",
+        "https://app.exemplo.com/caminho",
+        "https://app.exemplo.com/",
+        "https://app.exemplo.com,",
+        "https://a.com,,https://b.com",
+        "https://a.com, *",
+    ])("recusa CORS_ORIGINS inválida: %s", (value) => {
+        expect(() => validateEnvironment({ ...VALID_ENVIRONMENT, CORS_ORIGINS: value })).toThrow(
+            `CORS_ORIGINS inválida: "${value}" (lista separada por vírgula de origens http ou https, sem caminho, como https://app.exemplo.com)`,
+        )
+    })
+
+    it("usa 10000 ms de prazo de desligamento quando SHUTDOWN_TIMEOUT_MS está ausente ou vazia", () => {
+        expect(validateEnvironment(VALID_ENVIRONMENT).SHUTDOWN_TIMEOUT_MS).toBe(10000)
+        expect(
+            validateEnvironment({ ...VALID_ENVIRONMENT, SHUTDOWN_TIMEOUT_MS: "" })
+                .SHUTDOWN_TIMEOUT_MS,
+        ).toBe(10000)
+    })
+
+    it("aceita SHUTDOWN_TIMEOUT_MS inteiro positivo", () => {
+        expect(
+            validateEnvironment({ ...VALID_ENVIRONMENT, SHUTDOWN_TIMEOUT_MS: "2500" })
+                .SHUTDOWN_TIMEOUT_MS,
+        ).toBe(2500)
+    })
+
+    it.each(["0", "-5", "abc", "1.5", "10s", " 100"])(
+        "recusa SHUTDOWN_TIMEOUT_MS inválida: %s",
+        (value) => {
+            expect(() =>
+                validateEnvironment({ ...VALID_ENVIRONMENT, SHUTDOWN_TIMEOUT_MS: value }),
+            ).toThrow(
+                `SHUTDOWN_TIMEOUT_MS inválida: "${value}" (inteiro positivo, em milissegundos)`,
+            )
+        },
+    )
+
     it("aceita os limites da faixa de portas", () => {
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "1" }).PORT).toBe(1)
         expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "65535" }).PORT).toBe(65535)
