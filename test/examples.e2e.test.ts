@@ -60,6 +60,15 @@ describe("validação global de entrada", () => {
             expect(messages).toContain("quantity")
         })
 
+        it.each([" ", "   ", "\t"])("recusa name só com espaços: %j", async (value) => {
+            const response = await request(app.getHttpServer())
+                .post("/examples")
+                .send({ name: value, quantity: 1 })
+
+            expect(response.status).toBe(400)
+            expect(JSON.stringify(response.body.message)).toContain("name")
+        })
+
         it("aceita name com 100 caracteres", async () => {
             const response = await request(app.getHttpServer())
                 .post("/examples")
