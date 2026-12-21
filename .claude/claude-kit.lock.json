@@ -76,6 +76,10 @@
       "hash": "c8119fab0ce8262d327404a0ed79418205a9a839dac12e8fa57d51efabb3133e",
       "version": "1.4.0"
     },
+    ".claude/rules/nestjs-standard.md": {
+      "hash": "9e2a60befc24698bb3640248d33b3c9017158d188cf4fafaa66530d04980fac7",
+      "version": "1.5.0"
+    },
     ".claude/rules/pull-request-standard.md": {
       "hash": "865577e8ef1481674eef1baaee9c8ca918f0eff40b5d105d4a1b750664ec7ae4",
       "version": "1.4.0"
@@ -115,6 +119,10 @@
     ".claude/skills/documentation/SKILL.md": {
       "hash": "ebcf8a1cbf8111b3916d3708215e2d405d3058e703f5511e85e610cdc8e43bf2",
       "version": "1.4.0"
+    },
+    ".claude/skills/nestjs-module/SKILL.md": {
+      "hash": "332c55978167906280d4ea082e900abb01a38b690fc7dfcd9c6a5939f1ca671f",
+      "version": "1.5.0"
     },
     ".claude/skills/non-functional-check/SKILL.md": {
       "hash": "2786c33017f9fb51246ea5b3857bc81d4561974a0e406cabdc759ef9ec652adf",

@@ -13,11 +13,12 @@
         "paths": {
             "@/*": ["./src/*"]
         },
-        "rootDir": "src",
         "outDir": "dist",
-        "types": [],
+        "types": ["node"],
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
         "skipLibCheck": true,
         "noEmit": false
     },
-    "include": ["src"]
+    "include": ["src", "test"]
 }

@@ -19,14 +19,18 @@ Instala as dependências exatamente como estão no arquivo de travamento de vers
 
 | Comando                | O que faz                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------- |
-| `npm run build`        | Compila o código TypeScript e gera a saída na pasta `dist/`.                 |
+| `npm run start:dev`    | Sobe a aplicação em modo de desenvolvimento, que reinicia a cada mudança.    |
+| `npm run build`        | Compila a aplicação com a CLI do NestJS e gera a saída na pasta `dist/`.     |
+| `npm start`            | Sobe a aplicação já compilada (depende de um `npm run build` anterior).      |
 | `npm run typecheck`    | Confere os tipos de todos os arquivos, inclusive os testes, sem gerar saída. |
 | `npm run lint`         | Aponta problemas de código com o oxlint (configuração em `.oxlintrc.json`).  |
 | `npm run format`       | Formata o projeto com o Prettier (configuração em `.prettierrc`).            |
 | `npm run format:check` | Confere se o projeto está formatado, sem alterar nada.                       |
 | `npm test`             | Roda a suíte de testes uma vez, com o Vitest.                                |
 
-Cada comando termina com falha quando encontra um problema e mostra o arquivo e o motivo.
+A aplicação escuta a porta da variável de ambiente `PORT` (3000 quando não definida) e não sobe se o valor for inválido.
+
+Cada comando de checagem termina com falha quando encontra um problema e mostra o arquivo e o motivo.
 
 ## Verificação automática (CI)
 
@@ -51,7 +55,7 @@ O código segue o padrão de estilo instalado pelo claude-kit: nomes em inglês,
 
 Os arquivos do NestJS (módulos, controllers, services, DTOs, guards, pipes, interceptors e filtros) podem usar export nomeado, que é a convenção do framework, e ficam fora da regra do `import type`: o Nest lê os tipos do construtor em tempo de execução para injetar as dependências, e um `import type` apagaria essa referência. Nomes em inglês e tipos em pasta própria ficam com a revisão. O TypeScript também liga checagens além do modo estrito, como variáveis sem uso e acesso a índice que pode não existir.
 
-O apelido `@/` já funciona no TypeScript e nos testes, mas o build atual ainda não o reescreve: ele passa a funcionar na aplicação em execução com a migração para o NestJS.
+O apelido `@/` funciona no TypeScript, nos testes e na aplicação compilada: o build do NestJS o troca pelo caminho relativo de cada arquivo.
 
 ## Contribuindo
 
