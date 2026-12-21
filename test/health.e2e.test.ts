@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import configureApp from "@/common/configureApp.js"
 import { HealthModule } from "@/modules/health/health.module.js"
 
 describe("GET /health", () => {
@@ -12,6 +13,7 @@ describe("GET /health", () => {
             imports: [HealthModule],
         }).compile()
         app = testingModule.createNestApplication()
+        configureApp(app)
         await app.init()
     })
 
