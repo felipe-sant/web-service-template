@@ -49,6 +49,12 @@ O arquivo `.env` é lido automaticamente quando existe e não vai para o reposit
 
 Cada comando de checagem termina com falha quando encontra um problema e mostra o arquivo e o motivo.
 
+## Validação de entrada
+
+Toda entrada das rotas (corpo, parâmetros da URL e consulta) é validada por classes (DTOs) com `class-validator`, sem ligar rota a rota. A configuração fica em um só lugar, `configureApp`, usada pela aplicação e pelos testes de ponta a ponta. Campos que não estão na classe são recusados, números que chegam como texto na URL são convertidos, e uma entrada inválida recebe 400 com a lista dos campos errados.
+
+O módulo `examples` mostra o uso: `POST /examples` valida o corpo, `GET /examples/:id` converte o parâmetro e `GET /examples?limit=` converte a consulta. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
+
 ## Verificação automática (CI)
 
 O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
