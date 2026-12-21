@@ -95,6 +95,18 @@ describe("documentação ligada", () => {
         expect(document.components.schemas.CreateExampleDto?.properties).toHaveProperty("quantity")
     })
 
+    it("documenta o GET de listagem com 200, 400 e 500", async () => {
+        app = await createApp(true)
+
+        const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
+            .body
+
+        const get = document.paths["/examples"]?.get
+        expect(Object.keys(get?.responses ?? {})).toEqual(
+            expect.arrayContaining(["200", "400", "500"]),
+        )
+    })
+
     it("documenta o GET por id com parâmetro, 400 e 404", async () => {
         app = await createApp(true)
 
@@ -134,6 +146,40 @@ describe("documentação ligada", () => {
         expect(docs.headers["content-security-policy"]).not.toContain("upgrade-insecure-requests")
         expect(docs.headers["x-content-type-options"]).toBe("nosniff")
     })
+})
+
+describe("política de segurança de conteúdo", () => {
+    let app: INestApplication
+
+    afterEach(async () => {
+        await app.close()
+    })
+
+    it.each(["/docs", "/docs/swagger-ui.css", "/docs-json"])(
+        "relaxa a política em %s",
+        async (path) => {
+            app = await createApp(true)
+
+            const response = await request(app.getHttpServer()).get(path)
+
+            expect(response.headers["content-security-policy"]).not.toContain(
+                "upgrade-insecure-requests",
+            )
+        },
+    )
+
+    it.each(["/docsfoo", "/docs-outra", "/documentos"])(
+        "mantém a política estrita em %s",
+        async (path) => {
+            app = await createApp(true)
+
+            const response = await request(app.getHttpServer()).get(path)
+
+            expect(response.headers["content-security-policy"]).toContain(
+                "upgrade-insecure-requests",
+            )
+        },
+    )
 })
 
 describe("documentação desligada", () => {
