@@ -1,10 +1,10 @@
 import { Transform } from "class-transformer"
 import { IsIn, IsInt } from "class-validator"
+import type { ValidationArguments } from "class-validator"
 import DEFAULT_PORT from "./defaultPort.js"
 import resolvePort from "./resolvePort.js"
 
 const ALLOWED_NODE_ENVS = ["development", "test", "production"] as const
-const DEFAULT_NODE_ENV = "development"
 
 const PORT_RULE = "inteiro de 1 a 65535"
 const NODE_ENV_RULE = "development, test ou production"
@@ -24,8 +24,11 @@ function parsePort(value: unknown): unknown {
     }
 }
 
-function parseNodeEnv(value: unknown): unknown {
-    return value === "" || value === undefined ? DEFAULT_NODE_ENV : value
+function nodeEnvMessage({ value }: ValidationArguments): string {
+    if (value === undefined || value === "") {
+        return `NODE_ENV ausente (${NODE_ENV_RULE})`
+    }
+    return `NODE_ENV inválida: "${value}" (${NODE_ENV_RULE})`
 }
 
 class EnvironmentVariables {
@@ -33,9 +36,8 @@ class EnvironmentVariables {
     @IsInt({ message: invalidValueMessage("PORT", PORT_RULE) })
     PORT: number = DEFAULT_PORT
 
-    @Transform(({ value }) => parseNodeEnv(value))
-    @IsIn(ALLOWED_NODE_ENVS, { message: invalidValueMessage("NODE_ENV", NODE_ENV_RULE) })
-    NODE_ENV: (typeof ALLOWED_NODE_ENVS)[number] = DEFAULT_NODE_ENV
+    @IsIn(ALLOWED_NODE_ENVS, { message: nodeEnvMessage })
+    NODE_ENV!: (typeof ALLOWED_NODE_ENVS)[number]
 }
 
 export default EnvironmentVariables

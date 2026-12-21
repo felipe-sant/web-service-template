@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import validateEnvironment from "./validateEnvironment.js"
 
+const VALID_ENVIRONMENT = { NODE_ENV: "test" }
+
 describe("validateEnvironment", () => {
     it("aceita valores válidos de PORT e NODE_ENV", () => {
         const environment = validateEnvironment({ PORT: "8080", NODE_ENV: "production" })
@@ -9,33 +11,41 @@ describe("validateEnvironment", () => {
         expect(environment.NODE_ENV).toBe("production")
     })
 
-    it("usa a porta 3000 e o ambiente development quando as variáveis estão ausentes", () => {
-        const environment = validateEnvironment({})
-
-        expect(environment.PORT).toBe(3000)
-        expect(environment.NODE_ENV).toBe("development")
+    it("usa a porta 3000 quando PORT está ausente", () => {
+        expect(validateEnvironment(VALID_ENVIRONMENT).PORT).toBe(3000)
     })
 
-    it("usa os padrões quando as variáveis estão vazias", () => {
-        const environment = validateEnvironment({ PORT: "", NODE_ENV: "" })
-
-        expect(environment.PORT).toBe(3000)
-        expect(environment.NODE_ENV).toBe("development")
+    it("usa a porta 3000 quando PORT está vazia", () => {
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "" }).PORT).toBe(3000)
     })
 
     it.each(["development", "test", "production"])("aceita NODE_ENV %s", (value) => {
         expect(validateEnvironment({ NODE_ENV: value }).NODE_ENV).toBe(value)
     })
 
+    it("recusa NODE_ENV ausente e explica o que é aceito", () => {
+        expect(() => validateEnvironment({})).toThrow(
+            "NODE_ENV ausente (development, test ou production)",
+        )
+    })
+
+    it("recusa NODE_ENV vazia como ausente", () => {
+        expect(() => validateEnvironment({ NODE_ENV: "" })).toThrow(
+            "NODE_ENV ausente (development, test ou production)",
+        )
+    })
+
     it("aceita os limites da faixa de portas", () => {
-        expect(validateEnvironment({ PORT: "1" }).PORT).toBe(1)
-        expect(validateEnvironment({ PORT: "65535" }).PORT).toBe(65535)
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "1" }).PORT).toBe(1)
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "65535" }).PORT).toBe(65535)
     })
 
     it.each(["abc", "0", "65536", "-1", "80.5", "3000abc", " 3000"])(
         "recusa PORT inválida e cita a variável: %s",
         (value) => {
-            expect(() => validateEnvironment({ PORT: value })).toThrow(`PORT inválida: "${value}"`)
+            expect(() => validateEnvironment({ ...VALID_ENVIRONMENT, PORT: value })).toThrow(
+                `PORT inválida: "${value}"`,
+            )
         },
     )
 
@@ -46,7 +56,7 @@ describe("validateEnvironment", () => {
     })
 
     it("explica o motivo quando PORT é inválida", () => {
-        expect(() => validateEnvironment({ PORT: "abc" })).toThrow(
+        expect(() => validateEnvironment({ ...VALID_ENVIRONMENT, PORT: "abc" })).toThrow(
             'PORT inválida: "abc" (inteiro de 1 a 65535)',
         )
     })
@@ -64,6 +74,8 @@ describe("validateEnvironment", () => {
     })
 
     it("ignora variáveis que não são da aplicação", () => {
-        expect(() => validateEnvironment({ PATH: "/usr/bin", HOME: "/home" })).not.toThrow()
+        expect(() =>
+            validateEnvironment({ ...VALID_ENVIRONMENT, PATH: "/usr/bin", HOME: "/home" }),
+        ).not.toThrow()
     })
 })
