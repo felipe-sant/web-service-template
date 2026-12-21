@@ -28,7 +28,13 @@ Cada comando termina com falha quando encontra um problema e mostra o arquivo e 
 
 ## Verificação automática (CI)
 
-O CI roda a instalação, o build, o lint e os testes, como etapas separadas, em todo pull request e em todo push na `main`. Ele usa os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Se uma etapa falhar, a checagem fica vermelha e mostra qual foi e por quê.
+O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
+
+- Build: roda `npm run build`.
+- Lint: roda `npm run typecheck` e depois `npm run lint`. Se a conferência de tipos falhar, o lint em si não roda.
+- Testes: roda `npm test`.
+
+As três rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 
 ## Contribuindo
 
