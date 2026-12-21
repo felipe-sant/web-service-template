@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
-    "@felipe-sant/claude-kit": "^1.4.1",
+    "@felipe-sant/claude-kit": "^1.5.0",
     "oxlint": "^1.98.0",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
