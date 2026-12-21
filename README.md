@@ -55,6 +55,20 @@ Toda entrada das rotas (corpo, parâmetros da URL e consulta) é validada por cl
 
 O módulo `examples` mostra o uso: `POST /examples` valida o corpo, `GET /examples/:id` converte o parâmetro e `GET /examples?limit=` converte a consulta. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
 
+## Erros
+
+Todo erro da API sai no mesmo formato, inclusive rota inexistente e erro de validação:
+
+```json
+{ "statusCode": 404, "message": "Recurso não existe", "path": "/examples/9" }
+```
+
+- `statusCode` é o código HTTP, `message` é sempre um texto e `path` é o caminho da requisição, sem a consulta.
+- Erros de validação (400) trazem também `errors`, uma lista de `{ "field", "message" }` com cada campo errado e o motivo, em português.
+- Para lançar um erro previsto, use as exceções prontas do NestJS: `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException` e `ConflictException`. O filtro global converte todas para o formato acima.
+- Um erro inesperado responde 500 com a mensagem "Erro interno do servidor", sem detalhes nem pilha. A pilha vai só para o log, pelo `Logger` do NestJS, sem o corpo da requisição.
+- O filtro e a validação são ligados no `configureApp`, usado pela aplicação e pelos testes de ponta a ponta.
+
 ## Verificação automática (CI)
 
 O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
