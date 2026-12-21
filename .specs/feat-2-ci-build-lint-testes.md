@@ -281,7 +281,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: `npm run typecheck && npm run lint` e conferência dos três arquivos contra os critérios.
 - Commit: `Chore :see_no_evil: [#2] Separa o CI em build, lint e testes`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 4269be7: `build.yml` e `testes.yml` novos, `lint.yml` é o antigo `ci.yml` renomeado. Gate de fase 6 passou (build, typecheck, lint e testes, com 1 teste). A mensagem do commit difere um pouco da prevista aqui, mas segue o padrão.
 
 ### T13 [P] Atualiza a seção do CI no README
 - O quê: atualiza no README a seção do CI para descrever as três checagens independentes e os comandos de cada uma.
@@ -296,7 +296,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Gate: conferência dos nomes das checagens e dos comandos contra os workflows da T12 (se já commitada) e o `package.json`.
 - Commit: `Docs :bulb: [#2] Atualiza a seção do CI no README`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit d917286, só com o README.
 
 ### T14 Prova o verde e o vermelho das três checagens
 - O quê: confirma no pull request #5 as três checagens verdes e, em um pull request descartável com um teste quebrado, que só a checagem Testes fica vermelha.
@@ -309,7 +309,7 @@ Hoje o projeto não tem build, lint nem testes, e nada é conferido antes do mer
 - Teste: e2e manual no GitHub.
 - Gate: as três checagens verdes no último commit do pull request #5 e pull request descartável fechado.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Verde no pull request #5, commit 4269be7: Build https://github.com/felipe-sant/web-service-template/actions/runs/50700216005, Lint https://github.com/felipe-sant/web-service-template/actions/runs/50700215909, Testes https://github.com/felipe-sant/web-service-template/actions/runs/50700215902. Vermelho no pull request descartável #7, onde só Testes ficou vermelha: Testes https://github.com/felipe-sant/web-service-template/actions/runs/50700321976, Lint (verde) https://github.com/felipe-sant/web-service-template/actions/runs/50700321987, Build (verde) https://github.com/felipe-sant/web-service-template/actions/runs/50700322022. O #7 foi fechado sem merge, a branch e a worktree temporária foram removidas e a descrição do #5 foi atualizada.
 
 ## Dúvidas
 
