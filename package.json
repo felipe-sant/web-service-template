@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "start": "node dist/main.js"
   },
   "repository": {
     "type": "git",
@@ -23,6 +24,7 @@
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
     "@felipe-sant/claude-kit": "^1.5.0",
+    "@types/node": "^22.20.8",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
@@ -32,5 +34,12 @@
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-express": "^12.7.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
   }
 }
