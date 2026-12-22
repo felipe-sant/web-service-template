@@ -17,6 +17,13 @@ async function createNotes(repository: NotesRepository, titles: string[]): Promi
     }
 }
 
+const SAME_MOMENT = new Date("2026-01-01T12:00:00.000Z")
+const TIE_BREAK_IDS = [
+    "00000000-0000-4000-8000-000000000001",
+    "00000000-0000-4000-8000-000000000003",
+    "00000000-0000-4000-8000-000000000002",
+]
+
 function describeNotesRepositoryContract(
     name: string,
     createRepository: () => Promise<RepositoryUnderTest>,
@@ -27,6 +34,12 @@ function describeNotesRepositoryContract(
         async function openRepository(): Promise<NotesRepository> {
             current = await createRepository()
             return current.repository
+        }
+
+        async function insertAtSameMoment(ids: string[]): Promise<void> {
+            for (const id of ids) {
+                await current?.insertNote({ id, title: id, createdAt: SAME_MOMENT })
+            }
         }
 
         afterEach(async () => {
@@ -100,6 +113,28 @@ function describeNotesRepositoryContract(
             const notes = await repository.list({ limit: 10, offset: 1 })
 
             expect(notes.map((note) => note.title)).toEqual(["segunda", "primeira"])
+        })
+
+        it("desempata pelo id, do maior para o menor, quando as notas têm o mesmo createdAt", async () => {
+            const repository = await openRepository()
+            await insertAtSameMoment(TIE_BREAK_IDS)
+
+            const notes = await repository.list({ limit: 10, offset: 0 })
+
+            expect(notes.map((note) => note.id)).toEqual([
+                "00000000-0000-4000-8000-000000000003",
+                "00000000-0000-4000-8000-000000000002",
+                "00000000-0000-4000-8000-000000000001",
+            ])
+        })
+
+        it("mantém a ordem do desempate ao paginar", async () => {
+            const repository = await openRepository()
+            await insertAtSameMoment(TIE_BREAK_IDS)
+
+            const notes = await repository.list({ limit: 1, offset: 1 })
+
+            expect(notes.map((note) => note.id)).toEqual(["00000000-0000-4000-8000-000000000002"])
         })
 
         it("devolve lista vazia quando o offset passa do total", async () => {
