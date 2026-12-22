@@ -1,6 +1,6 @@
 # Adicionar acesso a banco de dados ao template
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/19-banco-de-dados
