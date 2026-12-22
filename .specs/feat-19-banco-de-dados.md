@@ -372,6 +372,21 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 
 - O `tsconfig.json` ganhou `lib: ["ES2023"]`, para o `toSorted` da T5 exigido pelo lint, e o apelido `@test/*`, para os testes em `src` usarem o repositório falso de `test/support`. Os dois entraram no commit 9f76ba5. A T1 previa mexer no `tsconfig.json` só se o spike exigisse; nenhuma opção estrita foi afrouxada.
 
+## Ajustes da revisão
+
+Todos aprovados. Revisão: rev e rev-2 aprovaram sem achado que bloqueie; o QA validou com PostgreSQL real e no navegador. Gate de fase na ponta (9c135b4): 310 testes, typecheck, lint, format, build e `npm audit` com 0, todos com sucesso; Node 26 conferido pelo rev.
+
+- 70faea9: tira da migração inicial os comentários gerados pelo Prisma. Quem já tinha aplicado a migração num banco local precisa recriar esse banco; nenhum ambiente real foi afetado.
+- 5f2b4a1: os imports do teste do repositório de notas passam a usar o apelido `@test/*`.
+- 05c4aea: o cliente de teste do banco fora do ar é criado e fechado a cada teste.
+- f026460: o desempate por `id` e a ordem ao paginar entram na bateria compartilhada, com `insertNote` nos dois repositórios. Vermelho visto: "TypeError: repository.insertAt is not a function".
+- aa626ea: o e2e do `offset` confere quais notas vieram.
+- 9c135b4: o caso de paginação do desempate passa a falhar quando a ordem é invertida.
+
+## Exceção à regra de comentários
+
+Decisão do usuário (2026-12-22): o `prisma/migrations/migration_lock.toml` pode manter a linha de comentário "Please do not edit" que o Prisma gera e reescreve a cada migração. É a única exceção à RN-22; nenhum outro arquivo tem exceção.
+
 ## Dúvidas
 
 Nenhuma de regra de negócio. Decisões registradas em 2026-12-21:
