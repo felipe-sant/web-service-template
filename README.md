@@ -40,13 +40,14 @@ cp .env.example .env
 
 O arquivo `.env` é lido automaticamente quando existe e não vai para o repositório. Sem ele, valem as variáveis do sistema. Uma variável do sistema tem prioridade sobre a do `.env`.
 
-| Variável              | Descrição                                                                       | Valores aceitos                                                      | Padrão      |
-| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------- |
-| `PORT`                | Porta em que a aplicação escuta.                                                | Número inteiro de 1 a 65535.                                         | `3000`      |
-| `NODE_ENV`            | Ambiente em que a aplicação roda.                                               | `development`, `test` ou `production`                                | obrigatória |
-| `LOG_LEVEL`           | Nível de detalhe do log.                                                        | `error`, `warn`, `log`, `debug` ou `verbose`                         | `log`       |
-| `CORS_ORIGINS`        | Origens externas liberadas pelo CORS.                                           | Lista separada por vírgula de origens `http` ou `https`, sem caminho | nenhuma     |
-| `SHUTDOWN_TIMEOUT_MS` | Prazo, em milissegundos, para terminar as requisições em andamento ao desligar. | Inteiro positivo                                                     | `10000`     |
+| Variável              | Descrição                                                                       | Valores aceitos                                                      | Padrão                                                      |
+| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `PORT`                | Porta em que a aplicação escuta.                                                | Número inteiro de 1 a 65535.                                         | `3000`                                                      |
+| `NODE_ENV`            | Ambiente em que a aplicação roda.                                               | `development`, `test` ou `production`                                | obrigatória                                                 |
+| `LOG_LEVEL`           | Nível de detalhe do log.                                                        | `error`, `warn`, `log`, `debug` ou `verbose`                         | `log`                                                       |
+| `DOCS_ENABLED`        | Liga a página de documentação da API.                                           | `true` ou `false`                                                    | ligada em `development` e `test`, desligada em `production` |
+| `CORS_ORIGINS`        | Origens externas liberadas pelo CORS.                                           | Lista separada por vírgula de origens `http` ou `https`, sem caminho | nenhuma                                                     |
+| `SHUTDOWN_TIMEOUT_MS` | Prazo, em milissegundos, para terminar as requisições em andamento ao desligar. | Inteiro positivo                                                     | `10000`                                                     |
 
 `PORT` vazia vale como não definida. `NODE_ENV` não tem padrão: sem ela a aplicação não sobe e a mensagem diz o que falta. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
 
@@ -93,6 +94,14 @@ Cada requisição gera uma linha de log em JSON, com apenas método, caminho (se
 - **Cabeçalhos de segurança:** toda resposta, inclusive as de erro, leva os cabeçalhos do `helmet` (por exemplo `X-Content-Type-Options`, `Strict-Transport-Security` e `Content-Security-Policy`).
 - **CORS:** por padrão nenhuma origem externa é liberada. Para liberar o frontend, liste as origens em `CORS_ORIGINS`, separadas por vírgula: `CORS_ORIGINS=https://app.exemplo.com,http://localhost:5173`. Cada item precisa ser uma origem completa (`http` ou `https` mais o host, sem caminho nem barra no fim). `*` e qualquer item inválido impedem a aplicação de subir, com uma mensagem que diz a regra. Cookies e credenciais ficam desligados.
 - **Desligamento:** ao receber `SIGTERM` ou `SIGINT`, a aplicação para de aceitar conexões, espera as requisições em andamento até `SHUTDOWN_TIMEOUT_MS` (padrão 10000) e fecha. Se o prazo passar, o processo sai com código 1.
+
+## Documentação da API
+
+Com a aplicação rodando, a documentação interativa fica em `/docs` (por exemplo, http://localhost:3000/docs), onde dá para ver e testar as rotas. O arquivo OpenAPI, para baixar ou importar em outras ferramentas, fica em `/docs-json`. A página usa só arquivos servidos pela própria aplicação, sem CDN.
+
+- Para ligar ou desligar, use `DOCS_ENABLED=true` ou `DOCS_ENABLED=false`. Sem a variável, a documentação fica ligada em `development` e `test` e desligada em `production`. Desligada, `/docs` e `/docs-json` respondem 404 no formato padrão de erro.
+- Nas rotas `/docs` a política de segurança de conteúdo perde só a regra que força HTTPS, para a página abrir em `http://localhost`. As demais rotas mantêm a política estrita.
+- A documentação é escrita com os decoradores do `@nestjs/swagger` nos controllers e nos DTOs. Para documentar uma rota nova, descreva a saída com `@ApiOkResponse` ou `@ApiCreatedResponse` e use `@ApiStandardErrors` para os erros padrão (`hasInput` para 400 e `notFound` para 404).
 
 ## Verificação automática (CI)
 
