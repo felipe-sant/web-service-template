@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest"
-import createTestDatabase from "@/../test/support/createTestDatabase.js"
-import describeNotesRepositoryContract from "@/../test/support/notesRepositoryContractCases.js"
-import type TestDatabase from "@/../test/support/TestDatabase.types.js"
+import createTestDatabase from "@test/support/createTestDatabase.js"
+import describeNotesRepositoryContract from "@test/support/notesRepositoryContractCases.js"
+import type TestDatabase from "@test/support/TestDatabase.types.js"
 import { PrismaNotesRepository } from "./prisma-notes.repository.js"
 
 const SAME_MOMENT = new Date("2026-01-01T12:00:00.000Z")
