@@ -276,7 +276,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run src/config test/config.e2e.test.ts && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Adiciona DATABASE_URL obrigatória à configuração`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 01ed81c (Dev DB). `DATABASE_URL` obrigatória, mensagem sem repetir o valor. Vermelhos vistos: "recusa DATABASE_URL ausente..." e "não repete a senha, o usuário nem o servidor...". Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T4 Liga a conexão com o banco e o fechamento gracioso
 - O quê: cria o `PrismaModule` global com a fábrica do cliente, registra-o no `AppModule`, fecha a conexão só depois das requisições em andamento e tira do log de erro os dados que o Prisma põe na mensagem.
@@ -291,7 +291,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run test/database-shutdown.e2e.test.ts test/database-errors.e2e.test.ts test/config.e2e.test.ts test/errors.e2e.test.ts && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Conecta ao banco e fecha a conexão no desligamento`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit ddf06b6 (Dev DB). `PrismaModule` global, fechamento em `OnApplicationShutdown` e filtro de erros registrando só nome, código e linhas da pilha dos erros do Prisma. Vermelhos vistos nos testes de log sem dados e sem senha; o e2e prova a ordem: a requisição termina e só depois a conexão fecha. Conferido que a aplicação sobe sem banco e `/health` responde. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T5 [P] Implementa o repositório real de notas e o banco de teste com PGlite
 - O quê: cria o `PrismaNotesRepository` e o utilitário que monta um PGlite com as migrações do repositório, com testes do repositório real.
@@ -306,7 +306,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run src/modules/notes/prisma-notes.repository.test.ts && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Adiciona o repositório de notas com Prisma e testes no PGlite`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 33e026b (Dev DB). `PrismaNotesRepository`, banco de teste com PGlite e migrações reais, bateria compartilhada com 9 casos. Vermelho visto: "Cannot find module './prisma-notes.repository.js'". O `tsconfig.json` com `lib` ES2023 entrou no commit 9f76ba5. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T6 [P] Cria o service, os DTOs e o controller de notas
 - O quê: implementa as três rotas de notas com validação, conversão explícita para a saída, erro 404 e documentação, testando o service com o repositório falso.
@@ -321,7 +321,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run src/modules/notes && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Adiciona o service, os DTOs e o controller de notas`.
 - Modelo: padrao.
-- Status: em-andamento (Dev Back).
+- Status: feita. Commit 9f76ba5 (Dev Back). DTOs, service e controller. Vermelho visto por módulo ausente nos 4 arquivos de teste. Desvios menores: apelido `@test/*` no `tsconfig.json` e tipo `CreateNoteInput`. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T7 Monta o módulo de notas e cobre as rotas de ponta a ponta
 - O quê: cria o `NotesModule` com a ligação do repositório real, registra-o no `AppModule` e testa as rotas com o repositório falso.
@@ -336,7 +336,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run test/notes.e2e.test.ts test/docs.e2e.test.ts test/config.e2e.test.ts test/in-memory-notes-repository.test.ts && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Liga o módulo de notas à aplicação`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 2f7b85e (Dev Back). `NotesModule` ligado à aplicação; e2e completos das três rotas e da documentação; bateria compartilhada rodando também contra o repositório falso. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T8 [P] Documenta o banco, as migrações e o Docker no README
 - O quê: escreve no README o bloco do banco (escolha e motivo, subir o PostgreSQL 17 com `docker run`, copiar o `.env.example`, aplicar migrações, subir a aplicação, aviso de que não há "desfazer"), atualiza a instalação (o `npm ci` já gera o cliente; `db:generate` para gerar de novo depois de mudar o modelo), a tabela de comandos e de variáveis, a seção do CI (a geração acontece na instalação) e a lista de arquivos do Nest no padrão de código.
@@ -351,7 +351,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx prettier --check README.md`.
 - Commit: `Docs :bulb: [#19] Explica como subir o banco e rodar as migrações`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit 1dee44b (Dev DB). README do banco, conferido à mão com `docker run` e `migrate deploy`. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ### T9 Documenta como criar um domínio novo com acesso a dados
 - O quê: acrescenta ao README a seção "Criar um domínio novo com acesso a dados", passo a passo com notas como modelo.
@@ -366,7 +366,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx prettier --check README.md`.
 - Commit: `Docs :bulb: [#19] Explica como criar um domínio novo com banco`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit 1271ec1 (Dev Back). README de domínio novo com banco. Gate da branch: 307 testes, typecheck, lint, format e build com sucesso.
 
 ## Dúvidas
 
@@ -376,7 +376,6 @@ Nenhuma de regra de negócio. Decisões registradas em 2026-12-21:
 - O cliente do Prisma é gerado automaticamente depois da instalação, com `db:generate` mantido (RN-18). Decidido pelo usuário.
 - Título, conteúdo, listagem, 404, 400 e saída (RN-10 a RN-13, RN-08). Decididos pelo product-owner.
 - Log sem dados de erro do Prisma (RN-23), testes de DTO e mensagens em português (RN-24) e detalhes do OpenAPI: pedidos do Dev Back aceitos pela orchestrator.
-
 - Manter os `overrides` do Prisma que zeram as vulnerabilidades da CLI de desenvolvimento: decidido pelo usuário, registrado em "Dependências avaliadas".
 
 O risco do `pglite-prisma-adapter` com o Prisma 7.10.1 foi resolvido pelo spike (T1).
