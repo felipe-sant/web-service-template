@@ -133,22 +133,34 @@ Com a aplicação rodando, a documentação interativa fica em `/docs` (por exem
 - Nas rotas `/docs` a política de segurança de conteúdo perde só a regra que força HTTPS, para a página abrir em `http://localhost`. As demais rotas mantêm a política estrita.
 - A documentação é escrita com os decoradores do `@nestjs/swagger` nos controllers e nos DTOs. Para documentar uma rota nova, descreva a saída com `@ApiOkResponse` ou `@ApiCreatedResponse` e use `@ApiStandardErrors` para os erros padrão (`hasInput` para 400 e `notFound` para 404).
 
+## Rodar com containers
+
+Um único comando sobe o banco, aplica as migrações e sobe a aplicação:
+
+```
+cp .env.example .env
+docker compose up --build
+```
+
+- A imagem da aplicação usa `node:26-slim`, é montada em etapas (só o código compilado, o cliente do banco e as dependências de produção entram na imagem final) e roda com o usuário `node`, nunca como superusuário.
+- As variáveis vêm do mesmo `.env` usado sem containers. O Compose troca apenas `DATABASE_URL`, para apontar para o serviço do banco, e usa `POSTGRES_PASSWORD` do `.env` como senha do PostgreSQL. A senha nunca fica escrita nos arquivos do Compose. Dentro do container, `NODE_ENV` também vem do `.env`.
+- As migrações rodam num serviço próprio (`migrate`), que aplica o que falta e termina. A aplicação só sobe depois que ele conclui com sucesso, e ele só roda depois que o banco passa no teste de saúde.
+- A porta publicada no seu computador é a `PORT` do `.env` (3000 quando não definida).
+- O container da aplicação tem um teste de saúde que chama `/health`. Esse endereço só prova que a aplicação está de pé: como ela sobe mesmo sem banco, `/health` não prova que o banco responde.
+- Para parar, `docker compose down`. Para apagar também os dados do banco, `docker compose down -v`.
+- Para rodar a aplicação fora do container, use `npm run start:dev` com o banco do Compose (`docker compose up -d db`).
+
 ## Banco de dados
 
 O template usa PostgreSQL com o Prisma. O PostgreSQL é o banco relacional mais comum em serviços web, e o Prisma descreve as tabelas num arquivo só (`prisma/schema.prisma`), gera um cliente com tipos e cuida das migrações. A conexão vem de `DATABASE_URL`, validada quando a aplicação sobe. A aplicação sobe mesmo com o banco fora do ar: a conexão só abre na primeira consulta, então só as rotas que usam o banco respondem 500 nesse caso. Ao desligar, a conexão fecha depois das requisições em andamento.
 
-**Subir o banco localmente.** O jeito mais simples é um contêiner do PostgreSQL com os mesmos dados do `.env.example`:
+**Subir o banco localmente.** O jeito principal é o Docker Compose, que sobe o PostgreSQL 17 junto com a aplicação (veja "Rodar com containers"). Para subir só o banco, use `docker compose up -d db`. A porta 5432 do banco fica publicada apenas em `127.0.0.1`, e os dados ficam num volume nomeado, que sobrevive a `docker compose down`. Para recomeçar do zero, use `docker compose down -v`.
 
-```
-docker run -d --name web-service-template-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app -p 5432:5432 postgres:17
-```
-
-Para parar, use `docker stop web-service-template-db`; para recomeçar do zero, `docker rm -f web-service-template-db` e rode o comando de novo. O usuário e a senha acima são só de desenvolvimento local.
-
-**Do zero até a aplicação rodando:**
+**Do zero até a aplicação rodando, fora do container:**
 
 ```
 cp .env.example .env
+docker compose up -d db
 npm ci
 npm run db:migrate:deploy
 npm run start:dev
@@ -200,13 +212,14 @@ class NotesModule {}
 
 ## Verificação automática (CI)
 
-O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
+O CI tem quatro checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
 
 - Build: roda `npm run build`.
 - Lint: roda `npm run typecheck`, `npm run lint` e `npm run format:check`, nessa ordem. Se um passo falhar, os seguintes não rodam.
 - Testes: roda `npm test`.
+- Container: constrói a imagem da aplicação e a das migrações, sobe a aplicação e espera o teste de saúde dela passar, e confere que não roda como superusuário. Não publica a imagem em nenhum registro.
 
-O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As três rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
+O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As quatro rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 
 ## Padrão de código
 
