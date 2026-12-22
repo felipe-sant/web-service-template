@@ -11,9 +11,10 @@ FROM node:26-slim AS migrate
 WORKDIR /app
 RUN chown node:node /app
 USER node
-COPY --chown=node:node package.json /tmp/package.json
-RUN npm install --no-save --no-package-lock --no-audit --no-fund --cache /tmp/npm-cache "prisma@$(node -p "require('/tmp/package.json').devDependencies.prisma")" \
-    && rm -rf /tmp/package.json /tmp/npm-cache
+COPY --chown=node:node package.json package-lock.json ./
+RUN node -e "const manifest = require('./package.json'); require('fs').writeFileSync('package.json', JSON.stringify({ type: 'module', dependencies: { prisma: manifest.devDependencies.prisma }, overrides: manifest.overrides }))" \
+    && npm install --omit=dev --ignore-scripts --no-audit --no-fund --cache /tmp/npm-cache \
+    && rm -rf /tmp/npm-cache
 COPY --chown=node:node prisma.config.ts ./
 COPY --chown=node:node prisma ./prisma
 CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
