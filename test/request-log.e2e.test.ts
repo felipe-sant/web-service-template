@@ -74,12 +74,12 @@ describe("log de requisições", () => {
     })
 
     it("registra método, caminho, código e tempo de uma requisição bem-sucedida", async () => {
-        await request(app.getHttpServer()).get("/examples/7")
+        await request(app.getHttpServer()).get("/api/v1/examples/7")
 
         const [line] = requestLines(logSpy)
         expect(line).toEqual({
             method: "GET",
-            path: "/examples/7",
+            path: "/api/v1/examples/7",
             statusCode: 200,
             durationMs: expect.any(Number),
         })
@@ -87,10 +87,10 @@ describe("log de requisições", () => {
     })
 
     it("registra 4xx em nível warn", async () => {
-        await request(app.getHttpServer()).get("/probe/missing")
+        await request(app.getHttpServer()).get("/api/v1/probe/missing")
 
         expect(requestLines(warnSpy)).toEqual([
-            expect.objectContaining({ path: "/probe/missing", statusCode: 404 }),
+            expect.objectContaining({ path: "/api/v1/probe/missing", statusCode: 404 }),
         ])
         expect(requestLines(logSpy)).toEqual([])
     })
@@ -102,13 +102,13 @@ describe("log de requisições", () => {
     })
 
     it("registra 5xx em nível error só com os campos da requisição, sem a pilha", async () => {
-        await request(app.getHttpServer()).get("/probe/crash")
+        await request(app.getHttpServer()).get("/api/v1/probe/crash")
 
         expect(errorSpy.mock.calls.filter(isRequestLogCall)).toEqual([
             [
                 {
                     method: "GET",
-                    path: "/probe/crash",
+                    path: "/api/v1/probe/crash",
                     statusCode: 500,
                     durationMs: expect.any(Number),
                 },
@@ -121,7 +121,7 @@ describe("log de requisições", () => {
         await app.listen(0)
         const baseUrl = await app.getUrl()
 
-        const clientRequest = http.get(`${baseUrl}/probe/slow`)
+        const clientRequest = http.get(`${baseUrl}/api/v1/probe/slow`)
         clientRequest.on("error", () => undefined)
         await new Promise((resolve) => setTimeout(resolve, 50))
         clientRequest.destroy()
@@ -129,13 +129,18 @@ describe("log de requisições", () => {
 
         const lines = [...requestLines(logSpy), ...requestLines(warnSpy), ...requestLines(errorSpy)]
         expect(lines).toEqual([
-            { method: "GET", path: "/probe/slow", statusCode: 499, durationMs: expect.any(Number) },
+            {
+                method: "GET",
+                path: "/api/v1/probe/slow",
+                statusCode: 499,
+                durationMs: expect.any(Number),
+            },
         ])
     })
 
     it("não registra corpo, cabeçalhos nem a consulta", async () => {
         await request(app.getHttpServer())
-            .post("/probe/login?token=segredo-na-url")
+            .post("/api/v1/probe/login?token=segredo-na-url")
             .set("Authorization", "Bearer segredo-no-cabecalho")
             .send({ password: "segredo-no-corpo" })
 
@@ -146,13 +151,13 @@ describe("log de requisições", () => {
         ])
         expect(everything).not.toContain("segredo")
         expect(requestLines(logSpy)).toEqual([
-            expect.objectContaining({ method: "POST", path: "/probe/login" }),
+            expect.objectContaining({ method: "POST", path: "/api/v1/probe/login" }),
         ])
     })
 
     it("registra a pré-requisição de CORS", async () => {
         const response = await request(app.getHttpServer())
-            .options("/examples")
+            .options("/api/v1/examples")
             .set("Origin", "https://app.exemplo.com")
             .set("Access-Control-Request-Method", "POST")
 
@@ -160,7 +165,7 @@ describe("log de requisições", () => {
         expect(requestLines(logSpy)).toEqual([
             {
                 method: "OPTIONS",
-                path: "/examples",
+                path: "/api/v1/examples",
                 statusCode: 204,
                 durationMs: expect.any(Number),
             },
@@ -168,8 +173,8 @@ describe("log de requisições", () => {
     })
 
     it("gera uma linha por requisição", async () => {
-        await request(app.getHttpServer()).get("/examples/1")
-        await request(app.getHttpServer()).get("/examples/2")
+        await request(app.getHttpServer()).get("/api/v1/examples/1")
+        await request(app.getHttpServer()).get("/api/v1/examples/2")
 
         expect(requestLines(logSpy)).toHaveLength(2)
     })

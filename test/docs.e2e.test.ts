@@ -60,10 +60,10 @@ describe("documentação ligada", () => {
         expect(document.openapi).toMatch(/^3\./)
         expect(Object.keys(document.paths)).toHaveLength(3)
         expect(Object.keys(document.paths)).toEqual(
-            expect.arrayContaining(["/examples", "/examples/{id}", "/health"]),
+            expect.arrayContaining(["/api/v1/examples", "/api/v1/examples/{id}", "/health"]),
         )
-        expect(Object.keys(document.paths["/examples"] ?? {})).toHaveLength(2)
-        expect(Object.keys(document.paths["/examples"] ?? {})).toEqual(
+        expect(Object.keys(document.paths["/api/v1/examples"] ?? {})).toHaveLength(2)
+        expect(Object.keys(document.paths["/api/v1/examples"] ?? {})).toEqual(
             expect.arrayContaining(["get", "post"]),
         )
     })
@@ -87,7 +87,7 @@ describe("documentação ligada", () => {
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const post = document.paths["/examples"]?.post
+        const post = document.paths["/api/v1/examples"]?.post
         expect(Object.keys(post?.responses ?? {})).toEqual(
             expect.arrayContaining(["201", "400", "500"]),
         )
@@ -101,7 +101,7 @@ describe("documentação ligada", () => {
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const get = document.paths["/examples"]?.get
+        const get = document.paths["/api/v1/examples"]?.get
         expect(Object.keys(get?.responses ?? {})).toEqual(
             expect.arrayContaining(["200", "400", "500"]),
         )
@@ -113,7 +113,7 @@ describe("documentação ligada", () => {
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const get = document.paths["/examples/{id}"]?.get
+        const get = document.paths["/api/v1/examples/{id}"]?.get
         expect(Object.keys(get?.responses ?? {})).toEqual(
             expect.arrayContaining(["200", "400", "404", "500"]),
         )
