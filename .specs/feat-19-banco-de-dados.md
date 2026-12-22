@@ -6,7 +6,7 @@
 > Branch: feat/19-banco-de-dados
 > Criada em: 2026-12-21
 
-Issue: #19. Branch empilhada sobre `feat/17-documentacao-openapi`.
+Issue: #19. Branch empilhada sobre a branch da tarefa nova que põe as rotas da API em `/api/v1` (que por sua vez sai da #17), e não mais diretamente sobre a `feat/17-documentacao-openapi`.
 
 ## Objetivo
 
@@ -20,7 +20,7 @@ Quase todo backend precisa de banco de dados, e hoje o template não tem nenhum.
 - RN-04: Nenhuma mensagem de erro, linha de log, resposta da API ou relatório mostra o endereço de conexão nem a senha, nem em parte. A mensagem de configuração inválida diz só a regra, sem repetir o valor recebido. Fonte: usuário e padrão de segurança.
 - RN-05: As migrações são criadas e aplicadas só por comandos próprios. A aplicação nunca altera as tabelas sozinha ao subir. Nenhum banco de ambiente real é tocado nesta tarefa. Fonte: usuário.
 - RN-06: As migrações ficam no repositório. O Prisma não gera o "desfazer" de uma migração: desfazer é manual (apagar a tabela à mão) ou feito por uma migração nova. Isso fica avisado no README. Fonte: usuário.
-- RN-07: Existe um domínio de exemplo novo, notas, que cria uma nota, busca uma nota pelo identificador e lista notas. O domínio de exemplo antigo (exemplos, sem banco) continua como está. Fonte: usuário.
+- RN-07: Existe um domínio de exemplo novo, notas, que cria uma nota, busca uma nota pelo identificador e lista notas, nos endereços `/api/v1/notes` e `/api/v1/notes/:id`, seguindo o padrão de rotas da tarefa nova (todas as rotas da API em `/api/v1`, menos saúde e documentação). O domínio de exemplo antigo (exemplos, sem banco) continua como está. Fonte: usuário.
 - RN-08: As respostas do domínio de notas mostram só os campos de saída definidos para a resposta: identificador, título, conteúdo e data de criação. Campos internos do banco, como a data da última alteração, nunca saem na resposta. Fonte: usuário e issue #19.
 - RN-09: O identificador da nota é um UUID, gerado pelo sistema, para não deixar adivinhar quantas notas existem nem a próxima nota. Fonte: usuário (pediu evitar enumeração).
 - RN-10: O título da nota é obrigatório, tem de 1 a 120 caracteres e não pode ser feito só de espaços. É gravado como foi enviado, sem cortar espaços. Fonte: usuário e product-owner.
@@ -52,13 +52,13 @@ Quase todo backend precisa de banco de dados, e hoje o template não tem nenhum.
 - CA-09: QUANDO alguém roda o comando de aplicar migrações num banco vazio ENTÃO a tabela de notas DEVE ser criada, e rodar de novo NÃO DEVE mudar nada. Cobre RN-05.
 - CA-10: QUANDO a aplicação sobe ENTÃO ela NÃO DEVE criar nem alterar tabelas. Cobre RN-05.
 - CA-11: QUANDO alguém lê o README ENTÃO DEVE encontrar o aviso de que as migrações não têm "desfazer" automático e como desfazer à mão ou com uma migração nova. Cobre RN-06.
-- CA-12: QUANDO alguém cria uma nota com título válido, com ou sem conteúdo ENTÃO a resposta DEVE ser 201 com identificador UUID, título (exatamente como enviado, sem cortar espaços), conteúdo (nulo quando não enviado ou enviado como nulo) e data de criação no formato ISO 8601, e nada além disso. Cobre RN-07, RN-08, RN-09, RN-10, RN-11.
-- CA-13: QUANDO alguém busca uma nota que existe ENTÃO a resposta DEVE ser 200 com os mesmos quatro campos, e nada além disso (a data da última alteração não aparece). Cobre RN-08.
+- CA-12: QUANDO alguém cria uma nota em `/api/v1/notes` com título válido, com ou sem conteúdo ENTÃO a resposta DEVE ser 201 com identificador UUID, título (exatamente como enviado, sem cortar espaços), conteúdo (nulo quando não enviado ou enviado como nulo) e data de criação no formato ISO 8601, e nada além disso. Cobre RN-07, RN-08, RN-09, RN-10, RN-11.
+- CA-13: QUANDO alguém busca uma nota que existe em `/api/v1/notes/:id` ENTÃO a resposta DEVE ser 200 com os mesmos quatro campos, e nada além disso (a data da última alteração não aparece). Cobre RN-08.
 - CA-14: QUANDO alguém busca uma nota com um UUID que não existe ENTÃO a resposta DEVE ser 404 no formato padrão, com "Nota não encontrada". Cobre RN-13.
 - CA-15: QUANDO alguém busca uma nota com um identificador que não é UUID (por exemplo, `abc` ou `1`) ENTÃO a resposta DEVE ser 400 no formato padrão, apontando o campo `id`. Cobre RN-09, RN-13.
 - CA-16: QUANDO alguém cria uma nota com título vazio, só de espaços, com 121 caracteres, sem título, com título que não é texto, com conteúdo vazio, com conteúdo só de espaços, com conteúdo que não é texto, com conteúdo de 2001 caracteres ou com um campo a mais ENTÃO a resposta DEVE ser 400 apontando o campo errado, com a mensagem em português, e nada DEVE ser gravado. Cobre RN-10, RN-11, RN-13, RN-24.
 - CA-17: QUANDO alguém cria uma nota com título de 1 ou de 120 caracteres e conteúdo de 2000 caracteres ENTÃO a nota DEVE ser criada (201). Cobre RN-10, RN-11.
-- CA-18: QUANDO alguém lista notas sem consulta ENTÃO a resposta DEVE ser 200 com até 10 notas, das mais novas para as mais antigas, com `limit` 10 e `offset` 0, e cada nota só com os quatro campos de saída. Cobre RN-08, RN-12.
+- CA-18: QUANDO alguém lista notas em `/api/v1/notes` sem consulta ENTÃO a resposta DEVE ser 200 com até 10 notas, das mais novas para as mais antigas, com `limit` 10 e `offset` 0, e cada nota só com os quatro campos de saída. Cobre RN-08, RN-12.
 - CA-19: QUANDO alguém lista com `limit` e `offset` válidos (inclusive `limit` 1 e 100 e `offset` 0 e 2147483647) ENTÃO a resposta DEVE pular `offset` notas e trazer no máximo `limit` notas; com `offset` além do total, a lista DEVE vir vazia; sem nenhuma nota, a lista DEVE vir vazia. Cobre RN-12.
 - CA-20: QUANDO alguém lista com `limit` 0, 101, quebrado ou texto, `offset` negativo, quebrado, texto ou 2147483648, ou um parâmetro desconhecido ENTÃO a resposta DEVE ser 400 apontando o campo errado, com a mensagem em português. Cobre RN-12, RN-13, RN-24.
 - CA-21: QUANDO alguém abre a documentação da API ENTÃO as três rotas de notas DEVEM aparecer com o formato da entrada, o da saída (só os quatro campos, com o identificador marcado como UUID, o conteúdo como podendo ser nulo e a data como data e hora) e os erros 400, 404 (na busca) e 500. Cobre RN-08, RN-14.
@@ -72,6 +72,7 @@ Quase todo backend precisa de banco de dados, e hoje o template não tem nenhum.
 - CA-29: QUANDO os testes que já existiam rodam ENTÃO todos DEVEM continuar passando, e as rotas de saúde e de exemplos DEVEM responder como antes. Cobre RN-07, RN-16.
 - CA-30: QUANDO se procura no código, nos arquivos de configuração e no arquivo de exemplo de configuração ENTÃO não DEVE haver comentários, segredos nem valores de ambiente reais. Cobre RN-21, RN-22.
 - CA-31: QUANDO uma operação no banco falha de forma inesperada ao criar uma nota com título e conteúdo ENTÃO a resposta DEVE ser 500 genérica, e o log DEVE trazer o tipo e o código do erro e os pontos do código, sem o título, o conteúdo, a senha nem o endereço de conexão. Cobre RN-04, RN-13, RN-23.
+- CA-33: QUANDO alguém chama `/notes` ou `/notes/:id` sem o prefixo `/api/v1` ENTÃO a resposta DEVE ser 404 no formato padrão, e a documentação DEVE mostrar as rotas de notas com o prefixo. Cobre RN-07, RN-14.
 - CA-32: QUANDO a regra de cada campo de entrada de notas é quebrada ENTÃO a mensagem do campo DEVE estar em português e dizer a regra. Cobre RN-24.
 
 ## Critérios de sucesso
@@ -183,9 +184,10 @@ export default NotesRepository
 
 ### Rotas
 
-- `POST /notes`: corpo `{ title, content? }`, 201 com `NoteOutput`.
-- `GET /notes/:id`: `id` validado como UUID, 200 com `NoteOutput`, 404 "Nota não encontrada", 400 se não é UUID.
-- `GET /notes?limit=&offset=`: 200 com `NoteList`.
+- Endereços com o prefixo e a versão da tarefa nova: o controller declara só `notes`, e o `/api/v1` vem da configuração global que a tarefa nova põe no lugar comum usado pela aplicação e pelos testes (prefixo `/api` e versionamento por URL do Nest, com `v1` como padrão). Se a tarefa nova pedir que o controller declare a versão, siga o padrão dela.
+- `POST /api/v1/notes`: corpo `{ title, content? }`, 201 com `NoteOutput`.
+- `GET /api/v1/notes/:id`: `id` validado como UUID, 200 com `NoteOutput`, 404 "Nota não encontrada", 400 se não é UUID.
+- `GET /api/v1/notes?limit=&offset=`: 200 com `NoteList`.
 - Documentadas com `@ApiTags("notes")`, `@ApiOperation`, `@ApiCreatedResponse`/`@ApiOkResponse` com DTOs de saída e `@ApiStandardErrors`: `{ hasInput: true, notFound: true }` na busca e `{ hasInput: true }` na criação e na lista. DTOs de saída: `NoteOutputDto` (`id` com `format: "uuid"`, `content` com `nullable: true`, `createdAt` com `format: "date-time"`) e `NoteListDto` com `items: NoteOutputDto[]` (`type: [NoteOutputDto]`), `limit` e `offset`.
 - Entrada: `content` com `@IsOptional()` aceita ausente e `null` (os dois viram `null`); quando é texto, de 1 a 2000 caracteres e não só espaços. `offset` com `@Max(2147483647)`. Toda regra de DTO leva `message` em português.
 
@@ -212,6 +214,8 @@ Roteiro "Dependência nova" do padrão de segurança. Fatos levantados pela orch
 Se o PGlite ou o adaptador não passarem na checagem ou não funcionarem com o Prisma 7.10.1, a T1 para e o Dev DB avisa a orchestrator. Nenhuma outra estratégia de teste é escolhida sem decisão do usuário.
 
 ## Plano de execução
+
+Pré-requisito: a tarefa nova das rotas em `/api/v1` precisa estar commitada na branch base antes da T6 e da T7, e a branch da #19 é atualizada a partir dela. T1 a T5 não dependem dela.
 
 Todos trabalham na mesma pasta da tarefa: cada um adiciona e commita só os próprios arquivos, pelo caminho (padrão de git). Nenhuma tarefa muda fontes do conteúdo sincronizado do claude-kit. Typecheck: não medido nesta branch; a T1 mede com o código gerado e registra. Se passar de um minuto, vira `Typecheck lento` e sai do gate das tarefas.
 
@@ -306,7 +310,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - O quê: implementa as três rotas de notas com validação, conversão explícita para a saída, erro 404 e documentação, testando o service com o repositório falso.
 - Onde: `src/modules/notes/notes.service.ts`, `src/modules/notes/notes.service.test.ts`, `src/modules/notes/notes.controller.ts`, `src/modules/notes/dto/create-note.dto.ts`, `src/modules/notes/dto/find-note-params.dto.ts`, `src/modules/notes/dto/list-notes-query.dto.ts`, `src/modules/notes/dto/note-responses.dto.ts`, `src/modules/notes/dto/create-note.dto.test.ts`, `src/modules/notes/dto/find-note-params.dto.test.ts`, `src/modules/notes/dto/list-notes-query.dto.test.ts`, `src/types/notes/NoteOutput.types.ts`, `src/types/notes/NoteList.types.ts`, `test/support/InMemoryNotesRepository.ts`.
 - Dev: Dev Back.
-- Depende de: T2.
+- Depende de: T2 e a tarefa nova das rotas em `/api/v1`.
 - Reaproveita: `src/modules/examples` (DTOs, mensagens em português, `limit` com padrão e máximo), `ApiStandardErrors`, `NotFoundException` com o filtro da #15.
 - Atende: RN-07 a RN-14, RN-24; CA-12 a CA-21, CA-32.
 - Detalhes: contrato, rotas e OpenAPI do Desenho. `title`: texto, não vazio, não só espaços, até 120, gravado sem aparar. `content`: opcional, ausente ou `null` viram `null`; quando texto, de 1 a 2000 e não só espaços. `id`: UUID (`IsUUID`). `limit` inteiro 1 a 100, padrão 10; `offset` inteiro de 0 a 2147483647, padrão 0. Toda regra com mensagem em português. Antes do código, testes de DTO com `plainToInstance` e `validateSync` para `CreateNoteDto`, `FindNoteParamsDto` e `ListNotesQueryDto`, cobrindo os limites de CA-16, CA-17, CA-19 e CA-20 e o texto de cada mensagem. O service converte campo a campo para `NoteOutput` (data em ISO 8601), nunca devolve a `Note`. O módulo não entra nesta tarefa.
@@ -321,12 +325,12 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - O quê: cria o `NotesModule` com a ligação do repositório real, registra-o no `AppModule` e testa as rotas com o repositório falso.
 - Onde: `src/modules/notes/notes.module.ts`, `src/app.module.ts`, `test/notes.e2e.test.ts`, `test/docs.e2e.test.ts` (só para incluir as rotas de notas), `test/in-memory-notes-repository.test.ts`.
 - Dev: Dev Back.
-- Depende de: T4, T5, T6.
+- Depende de: T4, T5, T6 e a tarefa nova das rotas em `/api/v1`.
 - Reaproveita: `test/examples.e2e.test.ts` e `test/docs.e2e.test.ts`; `overrideProvider(NotesRepository).useValue(new InMemoryNotesRepository())`.
-- Atende: RN-07 a RN-14, RN-17, RN-24; CA-12 a CA-21, CA-23, CA-29, CA-32.
-- Detalhes: provider exatamente como no Desenho. Os e2e importam só o `NotesModule`, sem o `PrismaModule`. Cobrir todos os casos de CA-12 a CA-20, inclusive `content: null` explícito (201 com conteúdo nulo), conferindo as chaves exatas do corpo (`id`, `title`, `content`, `createdAt`). Na documentação, conferir as três rotas, os erros, o `format` de `id` e `createdAt`, o `nullable` de `content` e que o esquema de saída não tem `updatedAt`; o `test/docs.e2e.test.ts` também troca o `NotesRepository` com `overrideProvider`, para não depender do Prisma. O `test/in-memory-notes-repository.test.ts` roda a `describeNotesRepositoryContract` da T5 contra o `InMemoryNotesRepository`, provando que o falso se comporta como o real.
+- Atende: RN-07 a RN-14, RN-17, RN-24; CA-12 a CA-21, CA-23, CA-29, CA-32, CA-33.
+- Detalhes: provider exatamente como no Desenho. Os e2e importam só o `NotesModule`, sem o `PrismaModule`. Os e2e montam a aplicação com a mesma configuração de prefixo e versão da tarefa nova e chamam `/api/v1/notes`. Cobrir todos os casos de CA-12 a CA-20 e CA-33, inclusive `content: null` explícito (201 com conteúdo nulo), conferindo as chaves exatas do corpo (`id`, `title`, `content`, `createdAt`). Na documentação, conferir as três rotas, os erros, o `format` de `id` e `createdAt`, o `nullable` de `content` e que o esquema de saída não tem `updatedAt`; o `test/docs.e2e.test.ts` também troca o `NotesRepository` com `overrideProvider`, para não depender do Prisma. O `test/in-memory-notes-repository.test.ts` roda a `describeNotesRepositoryContract` da T5 contra o `InMemoryNotesRepository`, provando que o falso se comporta como o real.
 - Pronto quando: os e2e passam; a suíte inteira continua verde.
-- Teste: e2e. Falha primeiro: "cria uma nota e responde só com id, title, content e createdAt".
+- Teste: e2e. Falha primeiro: "cria uma nota em /api/v1/notes e responde só com id, title, content e createdAt".
 - Gate: `npm run typecheck && npx vitest run test/notes.e2e.test.ts test/docs.e2e.test.ts test/config.e2e.test.ts test/in-memory-notes-repository.test.ts && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Liga o módulo de notas à aplicação`.
 - Modelo: padrao.
@@ -339,7 +343,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Depende de: T1, T3, T4.
 - Reaproveita: seções atuais do README.
 - Atende: RN-01, RN-05, RN-06, RN-12, RN-18, RN-19, RN-20, RN-21; CA-01, CA-11, CA-25, CA-27, CA-28 (variável).
-- Detalhes: `docker run` com `postgres:17`, usuário, senha, porta e banco iguais ao `.env.example`. Explicar que os testes não precisam do banco e que a lista de notas acabou quando vêm menos notas que o `limit`.
+- Detalhes: `docker run` com `postgres:17`, usuário, senha, porta e banco iguais ao `.env.example`. Usar `/api/v1/notes` nos exemplos de chamada. Explicar que os testes não precisam do banco e que a lista de notas acabou quando vêm menos notas que o `limit`.
 - Pronto quando: seguir o bloco do zero, num clone limpo com Docker, sobe a aplicação ligada ao banco.
 - Teste: nenhum (documentação); conferência dos comandos contra o `package.json`.
 - Gate: `npm run typecheck && npx prettier --check README.md`.
@@ -354,7 +358,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Depende de: T7, T8 (commit da T8 antes, porque o README é compartilhado; ler o arquivo de novo antes de editar).
 - Reaproveita: o domínio de notas.
 - Atende: RN-20; CA-28.
-- Detalhes: modelo no `schema.prisma`, `db:migrate:dev -- --name`, `db:generate`, tipos em `src/types/<domínio>/`, classe abstrata do repositório, repositório Prisma, módulo com a ligação do provider, DTOs de entrada e de saída com conversão explícita, OpenAPI, testes do service com repositório falso, e2e com `overrideProvider`, teste do repositório real com o PGlite.
+- Detalhes: as rotas do domínio novo ficam em `/api/v1/<domínio>` pelo padrão global, sem repetir o prefixo no controller. Modelo no `schema.prisma`, `db:migrate:dev -- --name`, `db:generate`, tipos em `src/types/<domínio>/`, classe abstrata do repositório, repositório Prisma, módulo com a ligação do provider, DTOs de entrada e de saída com conversão explícita, OpenAPI, testes do service com repositório falso, e2e com `overrideProvider`, teste do repositório real com o PGlite.
 - Pronto quando: os passos citam arquivos e comandos que existem.
 - Teste: nenhum (documentação).
 - Gate: `npm run typecheck && npx prettier --check README.md`.
