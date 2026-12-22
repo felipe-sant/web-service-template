@@ -7,6 +7,7 @@ import NotesRepository from "@/modules/notes/notes.repository.js"
 import { NotesModule } from "@/modules/notes/notes.module.js"
 import InMemoryNotesRepository from "./support/InMemoryNotesRepository.js"
 
+const PAUSE_BETWEEN_CREATIONS_MS = 5
 const NOTE_FIELDS = ["content", "createdAt", "id", "title"]
 const UNKNOWN_ID = "3f1c2a54-9d7e-4b6a-8c1d-5e2f7a9b0c13"
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -29,6 +30,7 @@ function keysOf(body: object): string[] {
 async function createNotes(repository: InMemoryNotesRepository, count: number): Promise<void> {
     for (let index = 1; index <= count; index += 1) {
         await repository.create({ title: `Nota ${index}`, content: null })
+        await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_CREATIONS_MS))
     }
 }
 
@@ -205,7 +207,10 @@ describe("rotas de notas", () => {
                 "/api/v1/notes?limit=2&offset=1",
             )
 
-            expect(response.body.items).toHaveLength(2)
+            expect(response.body.items.map((item: { title: string }) => item.title)).toEqual([
+                "Nota 4",
+                "Nota 3",
+            ])
             expect(response.body.limit).toBe(2)
             expect(response.body.offset).toBe(1)
         })
