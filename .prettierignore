@@ -5,3 +5,4 @@ package-lock.json
 .github/CONTRIBUTING.md
 .github/pull_request_template.md
 .github/ISSUE_TEMPLATE/
+src/generated/
