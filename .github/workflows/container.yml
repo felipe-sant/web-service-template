@@ -1,0 +1,44 @@
+name: Container
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: container-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    container:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Baixa o código
+              uses: actions/checkout@v7
+            - name: Constrói a imagem da aplicação
+              run: docker build --target runtime --tag web-service-template:ci .
+            - name: Constrói a imagem das migrações
+              run: docker build --target migrate --tag web-service-template-migrate:ci .
+            - name: Sobe o container
+              run: >
+                  docker run --detach --name web-service-template-ci
+                  --env NODE_ENV=production
+                  --env DATABASE_URL=postgresql://ci:ci@localhost:5432/app
+                  web-service-template:ci
+            - name: Espera a rota de saúde responder
+              run: |
+                  for attempt in $(seq 1 30); do
+                      status=$(docker inspect --format '{{.State.Health.Status}}' web-service-template-ci)
+                      if [ "$status" = "healthy" ]; then
+                          exit 0
+                      fi
+                      sleep 2
+                  done
+                  docker logs web-service-template-ci
+                  exit 1
+            - name: Confere que o container não roda como superusuário
+              run: test "$(docker exec web-service-template-ci id -u)" != "0"
