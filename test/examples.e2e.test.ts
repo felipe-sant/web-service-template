@@ -28,7 +28,7 @@ describe("validação global de entrada", () => {
     describe("POST /examples", () => {
         it("aceita um corpo válido", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "Caneta", quantity: 2 })
 
             expect(response.status).toBe(201)
@@ -37,7 +37,7 @@ describe("validação global de entrada", () => {
 
         it("recusa campo que não está descrito no formato esperado", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "Caneta", quantity: 2, admin: true })
 
             expect(response.status).toBe(400)
@@ -46,7 +46,7 @@ describe("validação global de entrada", () => {
 
         it("recusa corpo com campos inválidos e diz quais são", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "", quantity: 0 })
 
             expect(response.status).toBe(400)
@@ -56,7 +56,7 @@ describe("validação global de entrada", () => {
         })
 
         it("recusa corpo sem campos obrigatórios", async () => {
-            const response = await request(app.getHttpServer()).post("/examples").send({})
+            const response = await request(app.getHttpServer()).post("/api/v1/examples").send({})
 
             expect(response.status).toBe(400)
             const fields = errorFields(response.body)
@@ -66,7 +66,7 @@ describe("validação global de entrada", () => {
 
         it.each([" ", "   ", "\t"])("recusa name só com espaços: %j", async (value) => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: value, quantity: 1 })
 
             expect(response.status).toBe(400)
@@ -75,7 +75,7 @@ describe("validação global de entrada", () => {
 
         it("aceita name com 100 caracteres", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "a".repeat(100), quantity: 1 })
 
             expect(response.status).toBe(201)
@@ -83,7 +83,7 @@ describe("validação global de entrada", () => {
 
         it("recusa name com 101 caracteres", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "a".repeat(101), quantity: 1 })
 
             expect(response.status).toBe(400)
@@ -92,7 +92,7 @@ describe("validação global de entrada", () => {
 
         it("recusa número enviado como texto no corpo", async () => {
             const response = await request(app.getHttpServer())
-                .post("/examples")
+                .post("/api/v1/examples")
                 .send({ name: "Caneta", quantity: "2" })
 
             expect(response.status).toBe(400)
@@ -102,14 +102,14 @@ describe("validação global de entrada", () => {
 
     describe("GET /examples/:id", () => {
         it("converte o parâmetro da URL para número", async () => {
-            const response = await request(app.getHttpServer()).get("/examples/42")
+            const response = await request(app.getHttpServer()).get("/api/v1/examples/42")
 
             expect(response.status).toBe(200)
             expect(response.body).toEqual({ id: 42 })
         })
 
         it.each(["abc", "0", "-1", "1.5"])("recusa parâmetro inválido: %s", async (value) => {
-            const response = await request(app.getHttpServer()).get(`/examples/${value}`)
+            const response = await request(app.getHttpServer()).get(`/api/v1/examples/${value}`)
 
             expect(response.status).toBe(400)
             expect(errorFields(response.body)).toContain("id")
@@ -118,35 +118,39 @@ describe("validação global de entrada", () => {
 
     describe("GET /examples com consulta", () => {
         it("converte a consulta para número e aplica o padrão", async () => {
-            const response = await request(app.getHttpServer()).get("/examples?limit=5")
+            const response = await request(app.getHttpServer()).get("/api/v1/examples?limit=5")
 
             expect(response.status).toBe(200)
             expect(response.body).toEqual({ limit: 5 })
         })
 
         it("usa o limite padrão quando a consulta não é enviada", async () => {
-            const response = await request(app.getHttpServer()).get("/examples")
+            const response = await request(app.getHttpServer()).get("/api/v1/examples")
 
             expect(response.status).toBe(200)
             expect(response.body).toEqual({ limit: 10 })
         })
 
         it.each(["1", "100"])("aceita o limite %s", async (value) => {
-            const response = await request(app.getHttpServer()).get(`/examples?limit=${value}`)
+            const response = await request(app.getHttpServer()).get(
+                `/api/v1/examples?limit=${value}`,
+            )
 
             expect(response.status).toBe(200)
             expect(response.body).toEqual({ limit: Number(value) })
         })
 
         it.each(["0", "101", "abc"])("recusa o limite inválido %s", async (value) => {
-            const response = await request(app.getHttpServer()).get(`/examples?limit=${value}`)
+            const response = await request(app.getHttpServer()).get(
+                `/api/v1/examples?limit=${value}`,
+            )
 
             expect(response.status).toBe(400)
             expect(errorFields(response.body)).toContain("limit")
         })
 
         it("recusa parâmetro de consulta desconhecido", async () => {
-            const response = await request(app.getHttpServer()).get("/examples?page=1")
+            const response = await request(app.getHttpServer()).get("/api/v1/examples?page=1")
 
             expect(response.status).toBe(400)
             expect(errorFields(response.body)).toContain("page")

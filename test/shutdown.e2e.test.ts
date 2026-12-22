@@ -66,14 +66,14 @@ describe("desligamento", () => {
     it("termina a requisição em andamento e recusa novas conexões ao fechar", async () => {
         const started = await startApp()
         app = started.app
-        const inFlight = fetch(`${started.baseUrl}/slow`, {
+        const inFlight = fetch(`${started.baseUrl}/api/v1/slow`, {
             headers: { connection: "close" },
         })
         await requestArrived.opened
 
         const closing = started.app.close()
         await vi.waitFor(() => expect(started.app.getHttpServer().listening).toBe(false))
-        const newConnection = await fetch(`${started.baseUrl}/slow`).then(
+        const newConnection = await fetch(`${started.baseUrl}/api/v1/slow`).then(
             () => "conectou",
             () => "recusou",
         )
