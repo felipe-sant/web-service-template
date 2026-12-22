@@ -53,18 +53,39 @@ O arquivo `.env` é lido automaticamente quando existe e não vai para o reposit
 
 Cada comando de checagem termina com falha quando encontra um problema e mostra o arquivo e o motivo.
 
+## Endereços e versões das rotas
+
+Todas as rotas da API ficam em `/api/v<versão>/...`, com a v1 como padrão: `GET /api/v1/examples/42`. Um endereço sem o prefixo, como `/examples/42`, responde 404 "Rota não encontrada" no formato padrão de erro. Ficam fora do prefixo e da versão a saúde (`/health`, endereço fixo para monitoramento) e a documentação (`/docs` e `/docs-json`).
+
+- Rota nova: escreva o controller normalmente. Sem indicar versão, ele entra na v1.
+- Rota numa versão nova: marque só o método que muda, sem repetir o resto da API. As demais rotas continuam na v1.
+
+```ts
+@Controller("widgets")
+class WidgetsController {
+    @Get()
+    list(): Widget[] {}
+
+    @Version("2")
+    @Get()
+    listWithPagination(): Page<Widget> {}
+}
+```
+
+Aqui `GET /api/v1/widgets` usa `list` e `GET /api/v2/widgets` usa `listWithPagination`. Um controller inteiro pode ir para a v2 com `@Controller({ path: "widgets", version: "2" })`. Uma rota que deve ficar fora de qualquer versão usa `version: VERSION_NEUTRAL`, como a de saúde, e fica sem o prefixo `/api`. O prefixo e a versão são ligados no `configureApp`, usado pela aplicação e pelos testes de ponta a ponta, e a documentação mostra os endereços completos.
+
 ## Validação de entrada
 
 Toda entrada das rotas (corpo, parâmetros da URL e consulta) é validada por classes (DTOs) com `class-validator`, sem ligar rota a rota. A configuração fica em um só lugar, `configureApp`, usada pela aplicação e pelos testes de ponta a ponta. Campos que não estão na classe são recusados, números que chegam como texto na URL são convertidos, e uma entrada inválida recebe 400 com a lista dos campos errados.
 
-O módulo `examples` mostra o uso: `POST /examples` valida o corpo, `GET /examples/:id` converte o parâmetro e `GET /examples?limit=` converte a consulta. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
+O módulo `examples` mostra o uso: `POST /api/v1/examples` valida o corpo, `GET /api/v1/examples/:id` converte o parâmetro e `GET /api/v1/examples?limit=` converte a consulta. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
 
 ## Erros
 
 Todo erro da API sai no mesmo formato, inclusive rota inexistente e erro de validação:
 
 ```json
-{ "statusCode": 404, "message": "Recurso não existe", "path": "/examples/9" }
+{ "statusCode": 404, "message": "Recurso não existe", "path": "/api/v1/examples/9" }
 ```
 
 - `statusCode` é o código HTTP, `message` é sempre um texto e `path` é o caminho da requisição, sem a consulta.
@@ -80,7 +101,12 @@ Cada requisição gera uma linha de log em JSON, com apenas método, caminho (se
 ```json
 {
     "level": "log",
-    "message": { "method": "GET", "path": "/examples/1", "statusCode": 200, "durationMs": 3 },
+    "message": {
+        "method": "GET",
+        "path": "/api/v1/examples/1",
+        "statusCode": 200,
+        "durationMs": 3
+    },
     "context": "HTTP"
 }
 ```
