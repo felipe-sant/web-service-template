@@ -203,13 +203,15 @@ Roteiro "Dependência nova" do padrão de segurança. Fatos levantados pela orch
 
 | Pacote | Onde | Versão | Mantido | Avisos | Compatível | Vale o peso | Situação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `prisma` | dev | 7.10.1 (tag `prev`; a `latest` é a 8.0.0-rc.45, recusada por ser release candidate) | sim | 4 vulnerabilidades altas transitivas, só na CLI de desenvolvimento (`effect` em `@prisma/config` e `mysql2`), mitigadas com `overrides` no `package.json` (`effect ^3.22.1`, `mysql2 ^3.27.0`); `npm audit` com 0 depois disso | Node `^20.19 \|\| ^22.12 \|\| >=24`, cobre 22.13 e 26; ESM e TS 6 provados na T1 | sim, CLI de migração e geração (RN-01) | aprovado na T1; manter os `overrides` PENDENTE de decisão do usuário |
+| `prisma` | dev | 7.10.1 (tag `prev`; a `latest` é a 8.0.0-rc.45, recusada por ser release candidate) | sim | 4 vulnerabilidades altas transitivas, só na CLI de desenvolvimento (`effect` em `@prisma/config` e `mysql2`), mitigadas com `overrides` no `package.json` (`effect ^3.22.1`, `mysql2 ^3.27.0`); `npm audit` com 0 depois disso | Node `^20.19 \|\| ^22.12 \|\| >=24`, cobre 22.13 e 26; ESM e TS 6 provados na T1 | sim, CLI de migração e geração (RN-01) | aprovado na T1; `overrides` mantidos por decisão do usuário |
 | `@prisma/client` | prod | 7.10.1 | sim | 0 no `npm audit` com os `overrides` | provado na T1 | sim, cliente usado em execução | aprovado na T1 |
 | `@prisma/adapter-pg` | prod | 7.10.1 (traz `pg ^8.16.3`) | sim | 0 no `npm audit` com os `overrides` | obrigatório no Prisma 7 para PostgreSQL; provado na T1 | sim | aprovado na T1 |
 | `@electric-sql/pglite` | dev | 0.4.3 (a 0.6.x existe, mas o Prisma e o adaptador fixam a 0.4.x) | sim, versão de 2026-04-02 | 0 no `npm audit` com os `overrides` | provado na T1 | sim, PostgreSQL dentro do Node para os testes (RN-17) | aprovado na T1 |
 | `pglite-prisma-adapter` | dev | 0.7.2 (MIT, publicado em 2026-01-17, peer `@prisma/client >=7.1.0`) | sim | 0 no `npm audit` com os `overrides` | depende de `@prisma/driver-adapter-utils` 7.2.0 com o Prisma em 7.10.1; criar, buscar e listar provados na T1 | sim, liga o Prisma ao PGlite | aprovado na T1 |
 | `pg` | não entra direto | vem pelo `@prisma/adapter-pg` | - | - | - | não é usado direto | não adicionar |
 | `@types/pg` | não entra | - | - | - | - | não é usado direto | não adicionar |
+
+Decisão do usuário (2026-12-21): manter os `overrides` do `package.json` (`effect ^3.22.1` e `mysql2 ^3.27.0`) que zeram as 4 vulnerabilidades altas transitivas da CLI de desenvolvimento do Prisma 7.10.1. Eles podem sair quando o Prisma corrigir essas dependências.
 
 Se o PGlite ou o adaptador não passarem na checagem ou não funcionarem com o Prisma 7.10.1, a T1 para e o Dev DB avisa a orchestrator. Nenhuma outra estratégia de teste é escolhida sem decisão do usuário.
 
@@ -375,8 +377,6 @@ Nenhuma de regra de negócio. Decisões registradas em 2026-12-21:
 - Título, conteúdo, listagem, 404, 400 e saída (RN-10 a RN-13, RN-08). Decididos pelo product-owner.
 - Log sem dados de erro do Prisma (RN-23), testes de DTO e mensagens em português (RN-24) e detalhes do OpenAPI: pedidos do Dev Back aceitos pela orchestrator.
 
-Só o usuário responde:
-
-- Manter os `overrides` do `package.json` (`effect ^3.22.1` e `mysql2 ^3.27.0`) que zeram as 4 vulnerabilidades altas transitivas da CLI do Prisma 7.10.1 (só de desenvolvimento)? Registrado na T1, em "Dependências avaliadas".
+- Manter os `overrides` do Prisma que zeram as vulnerabilidades da CLI de desenvolvimento: decidido pelo usuário, registrado em "Dependências avaliadas".
 
 O risco do `pglite-prisma-adapter` com o Prisma 7.10.1 foi resolvido pelo spike (T1).
