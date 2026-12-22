@@ -1,4 +1,3 @@
--- CreateTable
 CREATE TABLE "notes" (
     "id" UUID NOT NULL,
     "title" VARCHAR(120) NOT NULL,
@@ -9,6 +8,4 @@ CREATE TABLE "notes" (
     CONSTRAINT "notes_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
 CREATE INDEX "notes_created_at_idx" ON "notes"("created_at");
-
