@@ -203,11 +203,11 @@ Roteiro "Dependência nova" do padrão de segurança. Fatos levantados pela orch
 
 | Pacote | Onde | Versão | Mantido | Avisos | Compatível | Vale o peso | Situação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `prisma` | dev | 7.10.1 (tag `prev`; a `latest` é a 8.0.0-rc.45, recusada por ser release candidate) | sim | `npm audit` na T1 | Node `^20.19 \|\| ^22.12 \|\| >=24`, cobre 22.13 e 26; ESM e TS 6 a provar na T1 | sim, CLI de migração e geração (RN-01) | aprovado, depende do spike |
-| `@prisma/client` | prod | 7.10.1 | sim | `npm audit` na T1 | mesma linha do `prisma` | sim, cliente usado em execução | aprovado, depende do spike |
-| `@prisma/adapter-pg` | prod | 7.10.1 (traz `pg ^8.16.3`) | sim | `npm audit` na T1 | obrigatório no Prisma 7 para PostgreSQL | sim | aprovado, depende do spike |
-| `@electric-sql/pglite` | dev | 0.6.3 | a conferir na T1 (data da última versão) | `npm audit` na T1 | a provar na T1 com Node 22.13 e 26 e Vitest 5 | sim, PostgreSQL dentro do Node para os testes (RN-17) | depende do spike |
-| `pglite-prisma-adapter` | dev | 0.7.2 (MIT, publicado em 2026-01-17, peer `@prisma/client >=7.1.0`) | a conferir na T1 | `npm audit` na T1 | risco: depende de `@prisma/driver-adapter-utils` 7.2.0 enquanto o Prisma fica em 7.10.1 | sim, liga o Prisma ao PGlite | risco aberto, depende do spike |
+| `prisma` | dev | 7.10.1 (tag `prev`; a `latest` é a 8.0.0-rc.45, recusada por ser release candidate) | sim | 4 vulnerabilidades altas transitivas, só na CLI de desenvolvimento (`effect` em `@prisma/config` e `mysql2`), mitigadas com `overrides` no `package.json` (`effect ^3.22.1`, `mysql2 ^3.27.0`); `npm audit` com 0 depois disso | Node `^20.19 \|\| ^22.12 \|\| >=24`, cobre 22.13 e 26; ESM e TS 6 provados na T1 | sim, CLI de migração e geração (RN-01) | aprovado na T1; manter os `overrides` PENDENTE de decisão do usuário |
+| `@prisma/client` | prod | 7.10.1 | sim | 0 no `npm audit` com os `overrides` | provado na T1 | sim, cliente usado em execução | aprovado na T1 |
+| `@prisma/adapter-pg` | prod | 7.10.1 (traz `pg ^8.16.3`) | sim | 0 no `npm audit` com os `overrides` | obrigatório no Prisma 7 para PostgreSQL; provado na T1 | sim | aprovado na T1 |
+| `@electric-sql/pglite` | dev | 0.4.3 (a 0.6.x existe, mas o Prisma e o adaptador fixam a 0.4.x) | sim, versão de 2026-04-02 | 0 no `npm audit` com os `overrides` | provado na T1 | sim, PostgreSQL dentro do Node para os testes (RN-17) | aprovado na T1 |
+| `pglite-prisma-adapter` | dev | 0.7.2 (MIT, publicado em 2026-01-17, peer `@prisma/client >=7.1.0`) | sim | 0 no `npm audit` com os `overrides` | depende de `@prisma/driver-adapter-utils` 7.2.0 com o Prisma em 7.10.1; criar, buscar e listar provados na T1 | sim, liga o Prisma ao PGlite | aprovado na T1 |
 | `pg` | não entra direto | vem pelo `@prisma/adapter-pg` | - | - | - | não é usado direto | não adicionar |
 | `@types/pg` | não entra | - | - | - | - | não é usado direto | não adicionar |
 
@@ -245,7 +245,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npm test && npm run lint && npm run format:check` e o gate de fase 0.
 - Commit: `Build :rocket: [#19] Adiciona o Prisma com a migração inicial de notas`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: feita. Commit 7dd9375. Spike aprovado: Prisma 7.10.1 com `@prisma/adapter-pg` 7.10.1 (produção) e `@electric-sql/pglite` 0.4.3 com `pglite-prisma-adapter` 0.7.2 (desenvolvimento); criar, buscar e listar com a migração real contra o PGlite passou; o cliente gerado compila no `tsconfig.json` estrito e no build; `db:migrate:deploy` e `db:migrate:dev` provados num PostgreSQL 17 temporário; o `postinstall` gera o cliente sem `DATABASE_URL`. Gate: typecheck, 179 testes, lint, format, build e `npm ci` limpo, todos com sucesso. Divergências menores do Desenho: o `prisma.config.ts` usa uma URL falsa só para a geração quando `DATABASE_URL` não existe; `migrate` sem `DATABASE_URL` tenta o localhost e falha; a migração inicial não tem `CREATE SCHEMA`.
 
 ### T2 Fixa o contrato do repositório de notas
 - O quê: cria os tipos `Note`, `NewNote` e `NoteListOptions` e a classe abstrata `NotesRepository`, exatamente como no Desenho.
@@ -259,7 +259,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Define o contrato do repositório de notas`.
 - Modelo: economico.
-- Status: pendente.
+- Status: feita. Commit 3883ebd. Contrato (tipos e `NotesRepository`) conforme o Desenho; sem TDD por ser só tipos, como prevê a tarefa.
 
 ### T3 [P] Torna DATABASE_URL obrigatória, sem repetir o valor na mensagem
 - O quê: valida `DATABASE_URL` na subida com mensagem que diz a regra e nunca o valor, e deixa a suíte com um endereço falso.
@@ -319,7 +319,7 @@ Regra para todas: nunca escreva comentários em código nem em arquivos de confi
 - Gate: `npm run typecheck && npx vitest run src/modules/notes && npx oxlint --type-aware <arquivos> && npx prettier --check <arquivos>`.
 - Commit: `Feat :sparkles: [#19] Adiciona o service, os DTOs e o controller de notas`.
 - Modelo: padrao.
-- Status: pendente.
+- Status: em-andamento (Dev Back).
 
 ### T7 Monta o módulo de notas e cobre as rotas de ponta a ponta
 - O quê: cria o `NotesModule` com a ligação do repositório real, registra-o no `AppModule` e testa as rotas com o repositório falso.
@@ -375,4 +375,8 @@ Nenhuma de regra de negócio. Decisões registradas em 2026-12-21:
 - Título, conteúdo, listagem, 404, 400 e saída (RN-10 a RN-13, RN-08). Decididos pelo product-owner.
 - Log sem dados de erro do Prisma (RN-23), testes de DTO e mensagens em português (RN-24) e detalhes do OpenAPI: pedidos do Dev Back aceitos pela orchestrator.
 
-Ponto em aberto que depende do spike, não de regra: o `pglite-prisma-adapter` foi feito para o Prisma 7.2 e será usado com o 7.10.1. Se a T1 falhar, a fase para e a decisão volta para o usuário.
+Só o usuário responde:
+
+- Manter os `overrides` do `package.json` (`effect ^3.22.1` e `mysql2 ^3.27.0`) que zeram as 4 vulnerabilidades altas transitivas da CLI do Prisma 7.10.1 (só de desenvolvimento)? Registrado na T1, em "Dependências avaliadas".
+
+O risco do `pglite-prisma-adapter` com o Prisma 7.10.1 foi resolvido pelo spike (T1).
