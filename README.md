@@ -144,8 +144,9 @@ docker compose up --build
 
 - A imagem da aplicação usa `node:26-slim`, é montada em etapas (só o código compilado, o cliente do banco e as dependências de produção entram na imagem final) e roda com o usuário `node`, nunca como superusuário.
 - As variáveis vêm do mesmo `.env` usado sem containers. O Compose troca apenas `DATABASE_URL`, para apontar para o serviço do banco, e usa `POSTGRES_PASSWORD` do `.env` como senha do PostgreSQL. A senha nunca fica escrita nos arquivos do Compose. Dentro do container, `NODE_ENV` também vem do `.env`.
-- As migrações rodam num serviço próprio (`migrate`), que aplica o que falta e termina. A aplicação só sobe depois que ele conclui com sucesso, e ele só roda depois que o banco passa no teste de saúde.
-- A porta publicada no seu computador é a `PORT` do `.env` (3000 quando não definida).
+- As migrações rodam num serviço próprio (`migrate`), numa imagem enxuta só com o Prisma e como usuário `node`, que aplica o que falta e termina. A aplicação só sobe depois que ele conclui com sucesso, e ele só roda depois que o banco passa no teste de saúde.
+- A porta publicada no seu computador é a `PORT` do `.env` (3000 quando não definida), aberta só em `127.0.0.1`: outras máquinas da rede não alcançam a aplicação.
+- A senha do banco aparece em dois lugares do `.env`: em `POSTGRES_PASSWORD` e dentro de `DATABASE_URL`, que é o que a aplicação usa fora do container. Quem troca uma precisa trocar a outra. Como a senha entra crua na URL, use uma senha segura para URL (letras e números; caracteres como `@`, `:`, `/`, `?` e `#` quebram a URL, a menos que sejam codificados com `%`).
 - O container da aplicação tem um teste de saúde que chama `/health`. Esse endereço só prova que a aplicação está de pé: como ela sobe mesmo sem banco, `/health` não prova que o banco responde.
 - Para parar, `docker compose down`. Para apagar também os dados do banco, `docker compose down -v`.
 - Para rodar a aplicação fora do container, use `npm run start:dev` com o banco do Compose (`docker compose up -d db`).
@@ -217,7 +218,7 @@ O CI tem quatro checagens independentes, cada uma em um arquivo próprio, e cada
 - Build: roda `npm run build`.
 - Lint: roda `npm run typecheck`, `npm run lint` e `npm run format:check`, nessa ordem. Se um passo falhar, os seguintes não rodam.
 - Testes: roda `npm test`.
-- Container: constrói a imagem da aplicação e a das migrações, sobe a aplicação e espera o teste de saúde dela passar, e confere que não roda como superusuário. Não publica a imagem em nenhum registro.
+- Container: constrói a imagem da aplicação e a das migrações, aplica as migrações pela imagem num PostgreSQL de teste e confere que a tabela de notas foi criada, sobe a aplicação e espera o teste de saúde dela passar, e confere que não roda como superusuário. No fim, mostra os logs e remove os containers. Não publica a imagem em nenhum registro.
 
 O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As quatro rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 
