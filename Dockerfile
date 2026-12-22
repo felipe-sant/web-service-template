@@ -7,13 +7,21 @@ COPY nest-cli.json tsconfig.json tsconfig.build.json ./
 COPY src ./src
 RUN npm run build
 
-FROM build AS migrate
-CMD ["npm", "run", "db:migrate:deploy"]
+FROM node:26-slim AS migrate
+WORKDIR /app
+RUN chown node:node /app
+USER node
+COPY --chown=node:node package.json /tmp/package.json
+RUN npm install --no-save --no-package-lock --no-audit --no-fund --cache /tmp/npm-cache "prisma@$(node -p "require('/tmp/package.json').devDependencies.prisma")" \
+    && rm -rf /tmp/package.json /tmp/npm-cache
+COPY --chown=node:node prisma.config.ts ./
+COPY --chown=node:node prisma ./prisma
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 FROM node:26-slim AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev --omit=optional --ignore-scripts
 
 FROM node:26-slim AS runtime
 ENV NODE_ENV=production
