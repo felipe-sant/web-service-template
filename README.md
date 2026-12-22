@@ -171,6 +171,33 @@ A lista acabou quando vêm menos notas que o `limit` pedido.
 
 **Testes.** Os testes não precisam de banco nem de Docker. O módulo de domínio é testado com um repositório falso em memória, e o repositório real é testado contra o PGlite (PostgreSQL rodando dentro do Node) com as migrações reais.
 
+## Criar um domínio novo com acesso a dados
+
+O domínio `notes` (`src/modules/notes/`) é o modelo. Para criar o domínio `orders`, por exemplo, siga os passos copiando a forma dele. As rotas ficam em `/api/v1/orders` pelo prefixo global, então o controller declara só `@Controller("orders")`.
+
+1. **Modelo.** Acrescente o `model` em `prisma/schema.prisma` (veja `Note`: UUID gerado, datas com `@map` e `@@map` para o nome da tabela).
+2. **Migração e cliente.** Rode `npm run db:migrate:dev -- --name create_orders`, confira o SQL em `prisma/migrations/` e commite. O comando também regenera o cliente; para regenerar sem migrar, use `npm run db:generate`.
+3. **Tipos.** Crie os tipos do domínio em `src/types/orders/`, um por arquivo: o registro como vem do banco (`Note.types.ts`), a entrada de criação (`NewNote.types.ts`), as opções de listagem (`NoteListOptions.types.ts`) e a saída HTTP (`NoteOutput.types.ts`, `NoteList.types.ts`).
+4. **Contrato do repositório.** Crie uma classe abstrata (`notes.repository.ts`) com as operações que o service precisa. Ela é também o token de injeção, e o service depende só dela.
+5. **Repositório Prisma.** Implemente a classe abstrata em `prisma-notes.repository.ts`, recebendo o `PrismaClient` pelo construtor. Devolva `null` quando não achar, e deixe o service decidir o erro.
+6. **Service.** Regra do domínio e erros do Nest (`NotFoundException`). Converta o registro para a saída campo a campo: campos internos, como `updatedAt`, nunca saem na resposta.
+7. **DTOs.** Em `dto/`, as entradas (corpo, parâmetros e consulta) com `class-validator`, cada regra com mensagem em português, e as saídas só para documentação (`note-responses.dto.ts`).
+8. **Controller e OpenAPI.** Documente cada rota com `@ApiTags`, `@ApiOperation`, `@ApiCreatedResponse` ou `@ApiOkResponse` e `@ApiStandardErrors` (`hasInput` para 400, `notFound` para 404).
+9. **Módulo.** Ligue o repositório real ao token e registre o módulo no `AppModule`:
+
+```ts
+@Module({
+    controllers: [NotesController],
+    providers: [NotesService, { provide: NotesRepository, useClass: PrismaNotesRepository }],
+})
+class NotesModule {}
+```
+
+10. **Testes.**
+    - Service e DTOs: testes unitários com um repositório falso em memória (`test/support/InMemoryNotesRepository.ts`) e `plainToInstance` com `validateSync` para os DTOs.
+    - Rotas: e2e com `Test.createTestingModule({ imports: [NotesModule] }).overrideProvider(NotesRepository).useValue(new InMemoryNotesRepository())` e `configureApp(app)` (`test/notes.e2e.test.ts`). Não precisa de banco.
+    - Repositório real: rode a bateria compartilhada `describeNotesRepositoryContract` contra ele e contra o falso, com o PGlite aplicando as migrações reais (`src/modules/notes/prisma-notes.repository.test.ts` e `test/in-memory-notes-repository.test.ts`). Assim o falso se comporta como o real.
+
 ## Verificação automática (CI)
 
 O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
