@@ -14,8 +14,6 @@ const SECRET_CONTENT = "conteudo-secreto-da-nota"
 const UNREACHABLE_URL = `postgresql://usuario:${SECRET_PASSWORD}@127.0.0.1:1/banco`
 const CLIENT_VERSION = "7.10.1"
 
-const databaseClient = createPrismaClient(UNREACHABLE_URL)
-
 @Controller("database-failures")
 class DatabaseFailuresController {
     constructor(@Inject(PrismaClient) private readonly prisma: PrismaClient) {}
@@ -54,8 +52,10 @@ function loggedText(logError: MockInstance): string {
 describe("erros do banco", () => {
     let app: INestApplication
     let logError: MockInstance
+    let databaseClient: PrismaClient
 
     beforeEach(async () => {
+        databaseClient = createPrismaClient(UNREACHABLE_URL)
         logError = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined)
         const testingModule = await Test.createTestingModule({
             controllers: [DatabaseFailuresController],
@@ -69,6 +69,7 @@ describe("erros do banco", () => {
     afterEach(async () => {
         vi.restoreAllMocks()
         await app.close()
+        await databaseClient.$disconnect()
     })
 
     it("responde 500 genérico sem a senha quando o banco não responde", async () => {
