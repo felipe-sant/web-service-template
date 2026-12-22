@@ -8,6 +8,8 @@ import setupDocs from "@/common/setupDocs.js"
 import { ExamplesModule } from "@/modules/examples/examples.module.js"
 import { HealthModule } from "@/modules/health/health.module.js"
 
+const ALLOWED_ORIGIN = "https://app.exemplo.com"
+
 @Controller("widgets")
 class WidgetsController {
     @Get()
@@ -36,7 +38,7 @@ describe("prefixo e versão das rotas", () => {
             controllers: [WidgetsController],
         }).compile()
         app = testingModule.createNestApplication()
-        configureApp(app)
+        configureApp(app, { corsOrigins: [ALLOWED_ORIGIN] })
         setupDocs(app, true)
         await app.init()
     })
@@ -120,9 +122,10 @@ describe("prefixo e versão das rotas", () => {
     it("responde à pré-requisição de CORS na rota com prefixo", async () => {
         const response = await request(app.getHttpServer())
             .options("/api/v1/examples")
-            .set("Origin", "https://app.exemplo.com")
+            .set("Origin", ALLOWED_ORIGIN)
             .set("Access-Control-Request-Method", "POST")
 
         expect(response.status).toBe(204)
+        expect(response.headers["access-control-allow-origin"]).toBe(ALLOWED_ORIGIN)
     })
 })
