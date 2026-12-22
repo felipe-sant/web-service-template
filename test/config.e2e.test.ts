@@ -27,6 +27,22 @@ describe("configuração da aplicação", () => {
         await expect(compileAppModule()).rejects.toThrow('NODE_ENV inválida: "staging"')
     })
 
+    it("não sobe sem DATABASE_URL e diz qual variável está faltando", async () => {
+        vi.stubEnv("DATABASE_URL", "")
+
+        await expect(compileAppModule()).rejects.toThrow("DATABASE_URL ausente")
+    })
+
+    it("não sobe quando DATABASE_URL é inválida e não mostra o valor", async () => {
+        vi.stubEnv("DATABASE_URL", "mysql://usuario:senha-falsa-marcante@servidor-x:3306/banco")
+
+        await expect(compileAppModule()).rejects.toThrow(
+            expect.objectContaining({
+                message: expect.not.stringMatching(/senha-falsa-marcante|servidor-x/),
+            }),
+        )
+    })
+
     it("sobe quando as variáveis são válidas", async () => {
         vi.stubEnv("PORT", "8080")
         vi.stubEnv("NODE_ENV", "test")
