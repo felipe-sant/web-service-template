@@ -132,9 +132,15 @@ function describeNotesRepositoryContract(
             const repository = await openRepository()
             await insertAtSameMoment(TIE_BREAK_IDS)
 
-            const notes = await repository.list({ limit: 1, offset: 1 })
+            const firstPage = await repository.list({ limit: 1, offset: 0 })
+            const lastPage = await repository.list({ limit: 1, offset: 2 })
 
-            expect(notes.map((note) => note.id)).toEqual(["00000000-0000-4000-8000-000000000002"])
+            expect(firstPage.map((note) => note.id)).toEqual([
+                "00000000-0000-4000-8000-000000000003",
+            ])
+            expect(lastPage.map((note) => note.id)).toEqual([
+                "00000000-0000-4000-8000-000000000001",
+            ])
         })
 
         it("devolve lista vazia quando o offset passa do total", async () => {
