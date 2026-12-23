@@ -29,7 +29,7 @@ npm run db:migrate:deploy
 npm run start:dev
 ```
 
-A aplicação fica em http://localhost:3000 (confira em `/health`). Enquanto o projeto não tiver migrações, o `db:migrate:deploy` não muda nada no banco. Para subir tudo em containers, veja "Rodar com containers".
+A aplicação fica em http://localhost:3000 (confira em `/health`). Enquanto o projeto não tiver migrações, não há o que aplicar e o `db:migrate:deploy` termina sem erro. Para subir tudo em containers, veja "Rodar com containers".
 
 4. **Teste.** `npm test` roda sem banco e sem Docker.
 
