@@ -1,3 +1,4 @@
+import { Controller, Get, Param } from "@nestjs/common"
 import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
@@ -9,12 +10,20 @@ function errorFields(body: { errors?: { field: string }[] }): string[] {
     return (body.errors ?? []).map((error) => error.field)
 }
 
+@Controller("conversions")
+class ConversionsController {
+    @Get(":id")
+    describeType(@Param("id") id: number): { type: string } {
+        return { type: typeof id }
+    }
+}
+
 describe("validação global de entrada", () => {
     let app: INestApplication
 
     beforeEach(async () => {
         const testingModule = await Test.createTestingModule({
-            controllers: [SamplesController],
+            controllers: [SamplesController, ConversionsController],
         }).compile()
         app = testingModule.createNestApplication()
         configureApp(app)
@@ -114,6 +123,12 @@ describe("validação global de entrada", () => {
             expect(response.status).toBe(400)
             expect(errorFields(response.body)).toContain("id")
         })
+    })
+
+    it("entrega à rota o parâmetro já convertido para o tipo declarado", async () => {
+        const response = await request(app.getHttpServer()).get("/api/v1/conversions/42")
+
+        expect(response.body).toEqual({ type: "number" })
     })
 
     describe("GET /samples com consulta", () => {
