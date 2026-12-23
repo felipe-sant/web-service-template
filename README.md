@@ -17,7 +17,7 @@ Não há domínio de exemplo: o único endpoint do template é `/health`. Para c
 
 Depois de criar o seu repositório com o botão "Use this template" no GitHub:
 
-1. **Renomeie o projeto.** No `package.json`, ajuste `name`, `description`, `keywords`, `author`, `repository`, `bugs` e `homepage`. Depois rode `npm install --package-lock-only` para o `package-lock.json` acompanhar. Troque também o título deste README, o título e a versão da documentação da API (`DOCS_TITLE` e `DOCS_VERSION` em `src/common/setupDocs.ts`; a versão é independente da do pacote) e o `CLAUDE.md`. Se quiser, os nomes das imagens em `.github/workflows/container.yml`.
+1. **Renomeie o projeto.** No `package.json`, ajuste `name`, `description`, `keywords`, `author`, `repository`, `bugs` e `homepage`. Depois rode `npm install --package-lock-only --ignore-scripts` para o `package-lock.json` acompanhar. Troque também o título deste README, o título e a versão da documentação da API (`DOCS_TITLE` e `DOCS_VERSION` em `src/common/setupDocs.ts`; a versão é independente da do pacote) e o `CLAUDE.md`. Se quiser, os nomes das imagens em `.github/workflows/container.yml`.
 2. **Ajuste a licença.** No `LICENSE`, troque o titular e o ano. Se o projeto não for MIT, troque o arquivo e o campo `license` do `package.json`.
 3. **Configure e rode.** Com o Node e o Docker instalados:
 
@@ -247,7 +247,7 @@ class OrdersModule {}
 export { OrdersModule }
 ```
 
-10. **Testes.** Escreva-os antes do código de cada passo.
+10. **Testes.** Escreva-os antes do código de cada passo. Importe os apoios de `test/support/` pelo apelido `@test/` (por exemplo, `@test/support/createTestDatabase.js`): caminho que sobe de pasta (`../`) é recusado pelo lint.
     - Service e DTOs: testes unitários com um repositório falso em memória (por exemplo, `test/support/InMemoryOrdersRepository.ts`) e, nos DTOs, `plainToInstance` com `validateSync`.
     - Rotas: e2e em `test/` com `Test.createTestingModule({ imports: [OrdersModule] })`, `.overrideProvider(OrdersRepository).useValue(...)` com o falso, e `configureApp(app)`. Não precisa de banco.
     - Repositório Prisma: use `createTestDatabase` e passe `database.prisma` ao construtor. Rode os mesmos casos contra o falso, para ele se comportar como o real.
