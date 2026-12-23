@@ -17,7 +17,7 @@ Não há domínio de exemplo: o único endpoint do template é `/health`. Para c
 
 Depois de criar o seu repositório com o botão "Use this template" no GitHub:
 
-1. **Renomeie o projeto.** No `package.json`, ajuste `name`, `description`, `keywords`, `author`, `repository`, `bugs` e `homepage`. Depois rode `npm install --package-lock-only` para o `package-lock.json` acompanhar. Troque também o título deste README, o título da documentação da API (`DOCS_TITLE` em `src/common/setupDocs.ts`) e o `CLAUDE.md`. Se quiser, os nomes das imagens em `.github/workflows/container.yml`.
+1. **Renomeie o projeto.** No `package.json`, ajuste `name`, `description`, `keywords`, `author`, `repository`, `bugs` e `homepage`. Depois rode `npm install --package-lock-only` para o `package-lock.json` acompanhar. Troque também o título deste README, o título e a versão da documentação da API (`DOCS_TITLE` e `DOCS_VERSION` em `src/common/setupDocs.ts`; a versão é independente da do pacote) e o `CLAUDE.md`. Se quiser, os nomes das imagens em `.github/workflows/container.yml`.
 2. **Ajuste a licença.** No `LICENSE`, troque o titular e o ano. Se o projeto não for MIT, troque o arquivo e o campo `license` do `package.json`.
 3. **Configure e rode.** Com o Node e o Docker instalados:
 
