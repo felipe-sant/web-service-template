@@ -9,8 +9,8 @@ import createPrismaClient from "@/common/database/createPrismaClient.js"
 import { Prisma, PrismaClient } from "@/generated/prisma/client.js"
 
 const SECRET_PASSWORD = "senha-falsa-marcante"
-const SECRET_TITLE = "titulo-secreto-da-nota"
-const SECRET_CONTENT = "conteudo-secreto-da-nota"
+const SECRET_TITLE = "titulo-secreto-do-registro"
+const SECRET_CONTENT = "conteudo-secreto-do-registro"
 const UNREACHABLE_URL = `postgresql://usuario:${SECRET_PASSWORD}@127.0.0.1:1/banco`
 const CLIENT_VERSION = "7.10.1"
 
@@ -20,13 +20,13 @@ class DatabaseFailuresController {
 
     @Get("unreachable")
     async unreachable(): Promise<unknown> {
-        return this.prisma.note.findMany()
+        return this.prisma.$queryRaw`SELECT 1`
     }
 
     @Get("known")
     known(): never {
         throw new Prisma.PrismaClientKnownRequestError(
-            `Invalid prisma.note.create() invocation: title: "${SECRET_TITLE}", content: "${SECRET_CONTENT}", url ${UNREACHABLE_URL}`,
+            `Invalid prisma.record.create() invocation: title: "${SECRET_TITLE}", content: "${SECRET_CONTENT}", url ${UNREACHABLE_URL}`,
             { code: "P2002", clientVersion: CLIENT_VERSION },
         )
     }
@@ -34,7 +34,7 @@ class DatabaseFailuresController {
     @Get("validation")
     validation(): never {
         throw new Prisma.PrismaClientValidationError(
-            `Invalid prisma.note.create() invocation: title: "${SECRET_TITLE}"`,
+            `Invalid prisma.record.create() invocation: title: "${SECRET_TITLE}"`,
             { clientVersion: CLIENT_VERSION },
         )
     }

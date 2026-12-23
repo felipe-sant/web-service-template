@@ -5,8 +5,8 @@ import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import configureApp from "@/common/configureApp.js"
 import setupDocs from "@/common/setupDocs.js"
-import { ExamplesModule } from "@/modules/examples/examples.module.js"
 import { HealthModule } from "@/modules/health/health.module.js"
+import { SamplesController } from "./support/samples.controller.js"
 
 const ALLOWED_ORIGIN = "https://app.exemplo.com"
 
@@ -34,8 +34,8 @@ describe("prefixo e versão das rotas", () => {
 
     beforeEach(async () => {
         const testingModule = await Test.createTestingModule({
-            imports: [HealthModule, ExamplesModule],
-            controllers: [WidgetsController],
+            imports: [HealthModule],
+            controllers: [SamplesController, WidgetsController],
         }).compile()
         app = testingModule.createNestApplication()
         configureApp(app, { corsOrigins: [ALLOWED_ORIGIN] })
@@ -49,13 +49,13 @@ describe("prefixo e versão das rotas", () => {
     })
 
     it("aceita a rota em /api/v1", async () => {
-        const response = await request(app.getHttpServer()).get("/api/v1/examples/7")
+        const response = await request(app.getHttpServer()).get("/api/v1/samples/7")
 
         expect(response.status).toBe(200)
         expect(response.body).toEqual({ id: 7 })
     })
 
-    it.each(["/examples/7", "/api/examples/7", "/v1/examples/7", "/api/v2/examples/7"])(
+    it.each(["/samples/7", "/api/samples/7", "/v1/samples/7", "/api/v2/samples/7"])(
         "recusa o endereço %s com Rota não encontrada no formato padrão",
         async (path) => {
             const response = await request(app.getHttpServer()).get(path)
@@ -88,13 +88,13 @@ describe("prefixo e versão das rotas", () => {
 
         expect(Object.keys(response.body.paths)).toEqual(
             expect.arrayContaining([
-                "/api/v1/examples",
-                "/api/v1/examples/{id}",
+                "/api/v1/samples",
+                "/api/v1/samples/{id}",
                 "/health",
                 "/api/v2/widgets",
             ]),
         )
-        expect(Object.keys(response.body.paths)).not.toContain("/examples")
+        expect(Object.keys(response.body.paths)).not.toContain("/samples")
     })
 
     it("permite uma rota em v2 sem repetir as outras, que continuam na v1", async () => {
@@ -112,16 +112,16 @@ describe("prefixo e versão das rotas", () => {
     it("registra no log o caminho completo, com prefixo e versão", async () => {
         const logSpy = vi.spyOn(Logger.prototype, "log").mockImplementation(() => undefined)
 
-        await request(app.getHttpServer()).get("/api/v1/examples/7?token=x")
+        await request(app.getHttpServer()).get("/api/v1/samples/7?token=x")
 
         expect(logSpy.mock.calls).toContainEqual([
-            expect.objectContaining({ method: "GET", path: "/api/v1/examples/7", statusCode: 200 }),
+            expect.objectContaining({ method: "GET", path: "/api/v1/samples/7", statusCode: 200 }),
         ])
     })
 
     it("responde à pré-requisição de CORS na rota com prefixo", async () => {
         const response = await request(app.getHttpServer())
-            .options("/api/v1/examples")
+            .options("/api/v1/samples")
             .set("Origin", ALLOWED_ORIGIN)
             .set("Access-Control-Request-Method", "POST")
 
