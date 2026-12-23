@@ -1,5 +1,5 @@
 import { Expose, Transform } from "class-transformer"
-import { IsArray, IsBoolean, IsIn, IsInt, Min } from "class-validator"
+import { IsArray, IsBoolean, IsIn, IsInt, IsUrl, Min } from "class-validator"
 import type { ValidationArguments } from "class-validator"
 import ALLOWED_LOG_LEVELS from "./allowedLogLevels.js"
 import DEFAULT_LOG_LEVEL from "./defaultLogLevel.js"
@@ -17,6 +17,9 @@ const CORS_ORIGINS_RULE =
 const SHUTDOWN_TIMEOUT_RULE = "inteiro positivo, em milissegundos"
 const DIGITS_ONLY = /^\d+$/
 const DOCS_ENABLED_RULE = "true ou false"
+const DATABASE_URL_RULE =
+    "URL postgresql:// ou postgres://, como postgresql://usuario:senha@localhost:5432/banco"
+const DATABASE_URL_PROTOCOLS = ["postgresql", "postgres"]
 const LOG_LEVEL_RULE = "error, warn, log, debug ou verbose"
 
 function invalidValueMessage(
@@ -68,6 +71,13 @@ function nodeEnvMessage({ value }: ValidationArguments): string {
     return `NODE_ENV inválida: "${value}" (${NODE_ENV_RULE})`
 }
 
+function databaseUrlMessage({ value }: ValidationArguments): string {
+    if (value === undefined || value === "") {
+        return `DATABASE_URL ausente (${DATABASE_URL_RULE})`
+    }
+    return `DATABASE_URL inválida (${DATABASE_URL_RULE})`
+}
+
 class EnvironmentVariables {
     @Transform(({ value }) => parsePort(value))
     @IsInt({ message: invalidValueMessage("PORT", PORT_RULE) })
@@ -89,6 +99,17 @@ class EnvironmentVariables {
     @Transform(({ value, obj }) => parseDocsEnabled(value, readNodeEnv(obj)))
     @IsBoolean({ message: invalidValueMessage("DOCS_ENABLED", DOCS_ENABLED_RULE) })
     DOCS_ENABLED!: boolean
+
+    @IsUrl(
+        {
+            protocols: DATABASE_URL_PROTOCOLS,
+            require_protocol: true,
+            require_tld: false,
+            allow_underscores: true,
+        },
+        { message: databaseUrlMessage },
+    )
+    DATABASE_URL!: string
 
     @Transform(({ value }) => parseLogLevel(value))
     @IsIn(ALLOWED_LOG_LEVELS, { message: invalidValueMessage("LOG_LEVEL", LOG_LEVEL_RULE) })

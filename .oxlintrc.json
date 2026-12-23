@@ -33,7 +33,8 @@
                 "**/*.guard.ts",
                 "**/*.pipe.ts",
                 "**/*.interceptor.ts",
-                "**/*.filter.ts"
+                "**/*.filter.ts",
+                "**/*.repository.ts"
             ],
             "rules": {
                 "import/no-named-export": "off",
@@ -41,7 +42,7 @@
             }
         }
     ],
-    "ignorePatterns": ["dist/"],
+    "ignorePatterns": ["dist/", "src/generated/"],
     "env": {
         "builtin": true
     }

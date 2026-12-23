@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest"
 import validateEnvironment from "./validateEnvironment.js"
 
-const VALID_ENVIRONMENT = { NODE_ENV: "test" }
+const VALID_DATABASE_URL = "postgresql://usuario:senha@localhost:5432/banco"
+const VALID_ENVIRONMENT = { NODE_ENV: "test", DATABASE_URL: VALID_DATABASE_URL }
+const DATABASE_URL_RULE =
+    "URL postgresql:// ou postgres://, como postgresql://usuario:senha@localhost:5432/banco"
 
 describe("validateEnvironment", () => {
     it("aceita valores válidos de PORT e NODE_ENV", () => {
-        const environment = validateEnvironment({ PORT: "8080", NODE_ENV: "production" })
+        const environment = validateEnvironment({
+            PORT: "8080",
+            NODE_ENV: "production",
+            DATABASE_URL: VALID_DATABASE_URL,
+        })
 
         expect(environment.PORT).toBe(8080)
         expect(environment.NODE_ENV).toBe("production")
@@ -20,7 +27,7 @@ describe("validateEnvironment", () => {
     })
 
     it.each(["development", "test", "production"])("aceita NODE_ENV %s", (value) => {
-        expect(validateEnvironment({ NODE_ENV: value }).NODE_ENV).toBe(value)
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, NODE_ENV: value }).NODE_ENV).toBe(value)
     })
 
     it("recusa NODE_ENV ausente e explica o que é aceito", () => {
@@ -117,10 +124,13 @@ describe("validateEnvironment", () => {
         ["test", true],
         ["production", false],
     ])("liga a documentação por padrão conforme o ambiente: %s", (nodeEnv, expected) => {
-        expect(validateEnvironment({ NODE_ENV: nodeEnv }).DOCS_ENABLED).toBe(expected)
-        expect(validateEnvironment({ NODE_ENV: nodeEnv, DOCS_ENABLED: "" }).DOCS_ENABLED).toBe(
+        expect(validateEnvironment({ ...VALID_ENVIRONMENT, NODE_ENV: nodeEnv }).DOCS_ENABLED).toBe(
             expected,
         )
+        expect(
+            validateEnvironment({ ...VALID_ENVIRONMENT, NODE_ENV: nodeEnv, DOCS_ENABLED: "" })
+                .DOCS_ENABLED,
+        ).toBe(expected)
     })
 
     it.each([
@@ -128,9 +138,10 @@ describe("validateEnvironment", () => {
         ["development", "false", false],
         ["test", "false", false],
     ])("usa o valor definido em DOCS_ENABLED: %s %s", (nodeEnv, value, expected) => {
-        expect(validateEnvironment({ NODE_ENV: nodeEnv, DOCS_ENABLED: value }).DOCS_ENABLED).toBe(
-            expected,
-        )
+        expect(
+            validateEnvironment({ ...VALID_ENVIRONMENT, NODE_ENV: nodeEnv, DOCS_ENABLED: value })
+                .DOCS_ENABLED,
+        ).toBe(expected)
     })
 
     it.each(["yes", "1", "TRUE", "False", " true"])("recusa DOCS_ENABLED inválida: %s", (value) => {
@@ -181,5 +192,51 @@ describe("validateEnvironment", () => {
         expect(() =>
             validateEnvironment({ ...VALID_ENVIRONMENT, PATH: "/usr/bin", HOME: "/home" }),
         ).not.toThrow()
+    })
+
+    describe("DATABASE_URL", () => {
+        it.each(["postgresql://usuario:senha@localhost:5432/banco", "postgres://localhost/banco"])(
+            "aceita DATABASE_URL %s",
+            (value) => {
+                expect(
+                    validateEnvironment({ NODE_ENV: "test", DATABASE_URL: value }).DATABASE_URL,
+                ).toBe(value)
+            },
+        )
+
+        it.each([undefined, ""])(
+            "recusa DATABASE_URL ausente (%s) e explica o formato",
+            (value) => {
+                expect(() =>
+                    validateEnvironment({ NODE_ENV: "test", DATABASE_URL: value }),
+                ).toThrow(`DATABASE_URL ausente (${DATABASE_URL_RULE})`)
+            },
+        )
+
+        it.each([
+            "mysql://usuario:senha@localhost:3306/banco",
+            "http://localhost:5432/banco",
+            "texto qualquer",
+            "postgresql://",
+            "postgresql:///banco",
+        ])("recusa DATABASE_URL inválida e explica o formato: %s", (value) => {
+            expect(() => validateEnvironment({ NODE_ENV: "test", DATABASE_URL: value })).toThrow(
+                `DATABASE_URL inválida (${DATABASE_URL_RULE})`,
+            )
+        })
+
+        it("não repete a senha, o usuário nem o servidor de DATABASE_URL inválida", () => {
+            const secretUrl = "mysql://usuario-secreto:senha-falsa-marcante@servidor-x:5432/banco"
+
+            expect(() =>
+                validateEnvironment({ NODE_ENV: "test", DATABASE_URL: secretUrl }),
+            ).toThrow(
+                expect.objectContaining({
+                    message: expect.not.stringMatching(
+                        /senha-falsa-marcante|usuario-secreto|servidor-x/,
+                    ),
+                }),
+            )
+        })
     })
 })

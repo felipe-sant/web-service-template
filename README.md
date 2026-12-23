@@ -13,20 +13,23 @@ Template de serviço web em TypeScript. Já vem com build, lint e testes configu
 npm ci
 ```
 
-Instala as dependências exatamente como estão no arquivo de travamento de versões (`package-lock.json`).
+Instala as dependências exatamente como estão no arquivo de travamento de versões (`package-lock.json`) e, em seguida, gera sozinho o cliente do banco (código que o Prisma cria a partir do modelo, em `src/generated/`, fora do git). Depois de mudar o modelo do banco, gere de novo com `npm run db:generate`.
 
 ## Como rodar localmente
 
-| Comando                | O que faz                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `npm run start:dev`    | Sobe a aplicação em modo de desenvolvimento, que reinicia a cada mudança.    |
-| `npm run build`        | Compila a aplicação com a CLI do NestJS e gera a saída na pasta `dist/`.     |
-| `npm start`            | Sobe a aplicação já compilada (depende de um `npm run build` anterior).      |
-| `npm run typecheck`    | Confere os tipos de todos os arquivos, inclusive os testes, sem gerar saída. |
-| `npm run lint`         | Aponta problemas de código com o oxlint (configuração em `.oxlintrc.json`).  |
-| `npm run format`       | Formata o projeto com o Prettier (configuração em `.prettierrc`).            |
-| `npm run format:check` | Confere se o projeto está formatado, sem alterar nada.                       |
-| `npm test`             | Roda a suíte de testes uma vez, com o Vitest.                                |
+| Comando                     | O que faz                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `npm run start:dev`         | Sobe a aplicação em modo de desenvolvimento, que reinicia a cada mudança.    |
+| `npm run build`             | Compila a aplicação com a CLI do NestJS e gera a saída na pasta `dist/`.     |
+| `npm start`                 | Sobe a aplicação já compilada (depende de um `npm run build` anterior).      |
+| `npm run typecheck`         | Confere os tipos de todos os arquivos, inclusive os testes, sem gerar saída. |
+| `npm run lint`              | Aponta problemas de código com o oxlint (configuração em `.oxlintrc.json`).  |
+| `npm run format`            | Formata o projeto com o Prettier (configuração em `.prettierrc`).            |
+| `npm run format:check`      | Confere se o projeto está formatado, sem alterar nada.                       |
+| `npm test`                  | Roda a suíte de testes uma vez, com o Vitest.                                |
+| `npm run db:generate`       | Gera o cliente do banco a partir do modelo (`prisma/schema.prisma`).         |
+| `npm run db:migrate:dev`    | Cria uma migração nova a partir do modelo e aplica no banco local.           |
+| `npm run db:migrate:deploy` | Aplica no banco as migrações que ainda não foram aplicadas.                  |
 
 ## Configuração
 
@@ -40,16 +43,17 @@ cp .env.example .env
 
 O arquivo `.env` é lido automaticamente quando existe e não vai para o repositório. Sem ele, valem as variáveis do sistema. Uma variável do sistema tem prioridade sobre a do `.env`.
 
-| Variável              | Descrição                                                                       | Valores aceitos                                                      | Padrão                                                      |
-| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `PORT`                | Porta em que a aplicação escuta.                                                | Número inteiro de 1 a 65535.                                         | `3000`                                                      |
-| `NODE_ENV`            | Ambiente em que a aplicação roda.                                               | `development`, `test` ou `production`                                | obrigatória                                                 |
-| `LOG_LEVEL`           | Nível de detalhe do log.                                                        | `error`, `warn`, `log`, `debug` ou `verbose`                         | `log`                                                       |
-| `DOCS_ENABLED`        | Liga a página de documentação da API.                                           | `true` ou `false`                                                    | ligada em `development` e `test`, desligada em `production` |
-| `CORS_ORIGINS`        | Origens externas liberadas pelo CORS.                                           | Lista separada por vírgula de origens `http` ou `https`, sem caminho | nenhuma                                                     |
-| `SHUTDOWN_TIMEOUT_MS` | Prazo, em milissegundos, para terminar as requisições em andamento ao desligar. | Inteiro positivo                                                     | `10000`                                                     |
+| Variável              | Descrição                                                                          | Valores aceitos                                                                              | Padrão                                                      |
+| --------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `PORT`                | Porta em que a aplicação escuta.                                                   | Número inteiro de 1 a 65535.                                                                 | `3000`                                                      |
+| `NODE_ENV`            | Ambiente em que a aplicação roda.                                                  | `development`, `test` ou `production`                                                        | obrigatória                                                 |
+| `LOG_LEVEL`           | Nível de detalhe do log.                                                           | `error`, `warn`, `log`, `debug` ou `verbose`                                                 | `log`                                                       |
+| `DOCS_ENABLED`        | Liga a página de documentação da API.                                              | `true` ou `false`                                                                            | ligada em `development` e `test`, desligada em `production` |
+| `CORS_ORIGINS`        | Origens externas liberadas pelo CORS.                                              | Lista separada por vírgula de origens `http` ou `https`, sem caminho                         | nenhuma                                                     |
+| `DATABASE_URL`        | Endereço do banco PostgreSQL, com usuário, senha, servidor, porta e nome do banco. | URL `postgresql://` ou `postgres://`, como `postgresql://usuario:senha@localhost:5432/banco` | obrigatória                                                 |
+| `SHUTDOWN_TIMEOUT_MS` | Prazo, em milissegundos, para terminar as requisições em andamento ao desligar.    | Inteiro positivo                                                                             | `10000`                                                     |
 
-`PORT` vazia vale como não definida. `NODE_ENV` não tem padrão: sem ela a aplicação não sobe e a mensagem diz o que falta. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
+`PORT` vazia vale como não definida. `NODE_ENV` e `DATABASE_URL` não têm padrão: sem elas a aplicação não sobe e a mensagem diz o que falta. A mensagem de `DATABASE_URL` mostra só a regra, nunca o valor, para a senha não aparecer em log. O `npm test` já define `NODE_ENV=test`, e para rodar localmente basta copiar o `.env.example`, que traz `NODE_ENV=development`. Cada nova configuração do projeto entra no `.env.example` e nesta tabela.
 
 Cada comando de checagem termina com falha quando encontra um problema e mostra o arquivo e o motivo.
 
@@ -129,6 +133,71 @@ Com a aplicação rodando, a documentação interativa fica em `/docs` (por exem
 - Nas rotas `/docs` a política de segurança de conteúdo perde só a regra que força HTTPS, para a página abrir em `http://localhost`. As demais rotas mantêm a política estrita.
 - A documentação é escrita com os decoradores do `@nestjs/swagger` nos controllers e nos DTOs. Para documentar uma rota nova, descreva a saída com `@ApiOkResponse` ou `@ApiCreatedResponse` e use `@ApiStandardErrors` para os erros padrão (`hasInput` para 400 e `notFound` para 404).
 
+## Banco de dados
+
+O template usa PostgreSQL com o Prisma. O PostgreSQL é o banco relacional mais comum em serviços web, e o Prisma descreve as tabelas num arquivo só (`prisma/schema.prisma`), gera um cliente com tipos e cuida das migrações. A conexão vem de `DATABASE_URL`, validada quando a aplicação sobe. A aplicação sobe mesmo com o banco fora do ar: a conexão só abre na primeira consulta, então só as rotas que usam o banco respondem 500 nesse caso. Ao desligar, a conexão fecha depois das requisições em andamento.
+
+**Subir o banco localmente.** O jeito mais simples é um contêiner do PostgreSQL com os mesmos dados do `.env.example`:
+
+```
+docker run -d --name web-service-template-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app -p 5432:5432 postgres:17
+```
+
+Para parar, use `docker stop web-service-template-db`; para recomeçar do zero, `docker rm -f web-service-template-db` e rode o comando de novo. O usuário e a senha acima são só de desenvolvimento local.
+
+**Do zero até a aplicação rodando:**
+
+```
+cp .env.example .env
+npm ci
+npm run db:migrate:deploy
+npm run start:dev
+```
+
+Com a aplicação no ar, crie e leia uma nota:
+
+```
+curl -X POST http://localhost:3000/api/v1/notes -H "content-type: application/json" -d '{"title":"Primeira nota"}'
+curl "http://localhost:3000/api/v1/notes?limit=10&offset=0"
+```
+
+A lista acabou quando vêm menos notas que o `limit` pedido.
+
+**Migrações.** Cada mudança nas tabelas vira uma pasta em `prisma/migrations/`, com um arquivo SQL que vai para o git.
+
+- Mudou o modelo em `prisma/schema.prisma`? Rode `npm run db:migrate:dev -- --name <o-que-mudou>`. O comando cria a migração e aplica no banco local; confira o SQL gerado antes de commitar.
+- `npm run db:migrate:deploy` só aplica as migrações que ainda não foram aplicadas e não cria nada. É o comando para qualquer ambiente fora da sua máquina. A aplicação nunca migra sozinha ao subir.
+- O Prisma não tem "desfazer". Para voltar atrás, crie uma migração nova que desfaça a mudança (ou, no banco local, recomece do zero).
+
+**Testes.** Os testes não precisam de banco nem de Docker. O módulo de domínio é testado com um repositório falso em memória, e o repositório real é testado contra o PGlite (PostgreSQL rodando dentro do Node) com as migrações reais.
+
+## Criar um domínio novo com acesso a dados
+
+O domínio `notes` (`src/modules/notes/`) é o modelo. Para criar o domínio `orders`, por exemplo, siga os passos copiando a forma dele. As rotas ficam em `/api/v1/orders` pelo prefixo global, então o controller declara só `@Controller("orders")`.
+
+1. **Modelo.** Acrescente o `model` em `prisma/schema.prisma` (veja `Note`: UUID gerado, datas com `@map` e `@@map` para o nome da tabela).
+2. **Migração e cliente.** Rode `npm run db:migrate:dev -- --name create_orders`, confira o SQL em `prisma/migrations/` e commite. O comando também regenera o cliente; para regenerar sem migrar, use `npm run db:generate`.
+3. **Tipos.** Crie os tipos do domínio em `src/types/orders/`, um por arquivo: o registro como vem do banco (`Note.types.ts`), a entrada de criação (`NewNote.types.ts`), as opções de listagem (`NoteListOptions.types.ts`) e a saída HTTP (`NoteOutput.types.ts`, `NoteList.types.ts`).
+4. **Contrato do repositório.** Crie uma classe abstrata (`notes.repository.ts`) com as operações que o service precisa. Ela é também o token de injeção, e o service depende só dela.
+5. **Repositório Prisma.** Implemente a classe abstrata em `prisma-notes.repository.ts`, recebendo o `PrismaClient` pelo construtor. Devolva `null` quando não achar, e deixe o service decidir o erro.
+6. **Service.** Regra do domínio e erros do Nest (`NotFoundException`). Converta o registro para a saída campo a campo: campos internos, como `updatedAt`, nunca saem na resposta.
+7. **DTOs.** Em `dto/`, as entradas (corpo, parâmetros e consulta) com `class-validator`, cada regra com mensagem em português, e as saídas só para documentação (`note-responses.dto.ts`).
+8. **Controller e OpenAPI.** Documente cada rota com `@ApiTags`, `@ApiOperation`, `@ApiCreatedResponse` ou `@ApiOkResponse` e `@ApiStandardErrors` (`hasInput` para 400, `notFound` para 404).
+9. **Módulo.** Ligue o repositório real ao token e registre o módulo no `AppModule`:
+
+```ts
+@Module({
+    controllers: [NotesController],
+    providers: [NotesService, { provide: NotesRepository, useClass: PrismaNotesRepository }],
+})
+class NotesModule {}
+```
+
+10. **Testes.**
+    - Service e DTOs: testes unitários com um repositório falso em memória (`test/support/InMemoryNotesRepository.ts`) e `plainToInstance` com `validateSync` para os DTOs.
+    - Rotas: e2e com `Test.createTestingModule({ imports: [NotesModule] }).overrideProvider(NotesRepository).useValue(new InMemoryNotesRepository())` e `configureApp(app)` (`test/notes.e2e.test.ts`). Não precisa de banco.
+    - Repositório real: rode a bateria compartilhada `describeNotesRepositoryContract` contra ele e contra o falso, com o PGlite aplicando as migrações reais (`src/modules/notes/prisma-notes.repository.test.ts` e `test/in-memory-notes-repository.test.ts`). Assim o falso se comporta como o real.
+
 ## Verificação automática (CI)
 
 O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada uma aparece separada no pull request:
@@ -137,7 +206,7 @@ O CI tem três checagens independentes, cada uma em um arquivo próprio, e cada 
 - Lint: roda `npm run typecheck`, `npm run lint` e `npm run format:check`, nessa ordem. Se um passo falhar, os seguintes não rodam.
 - Testes: roda `npm test`.
 
-As três rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
+O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As três rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 
 ## Padrão de código
 
@@ -150,7 +219,7 @@ O código segue o padrão de estilo instalado pelo claude-kit: nomes em inglês,
 - promessa sem `await` (análise de tipos);
 - `any` explícito.
 
-Os arquivos do NestJS (módulos, controllers, services, DTOs, guards, pipes, interceptors e filtros) podem usar export nomeado, que é a convenção do framework, e ficam fora da regra do `import type`: o Nest lê os tipos do construtor em tempo de execução para injetar as dependências, e um `import type` apagaria essa referência. Nomes em inglês e tipos em pasta própria ficam com a revisão. O TypeScript também liga checagens além do modo estrito, como variáveis sem uso e acesso a índice que pode não existir.
+Os arquivos do NestJS (módulos, controllers, services, DTOs, guards, pipes, interceptors, filtros e repositórios) podem usar export nomeado, que é a convenção do framework, e ficam fora da regra do `import type`: o Nest lê os tipos do construtor em tempo de execução para injetar as dependências, e um `import type` apagaria essa referência. Nomes em inglês e tipos em pasta própria ficam com a revisão. O TypeScript também liga checagens além do modo estrito, como variáveis sem uso e acesso a índice que pode não existir.
 
 O apelido `@/` funciona no TypeScript, nos testes e na aplicação compilada: o build do NestJS o troca pelo caminho relativo de cada arquivo.
 
