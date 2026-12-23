@@ -1,0 +1,79 @@
+name: Container
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: container-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    container:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            DATABASE_URL: postgresql://ci:ci@localhost:5432/app
+        steps:
+            - name: Baixa o código
+              uses: actions/checkout@v7
+            - name: Constrói a imagem da aplicação
+              run: docker build --target runtime --tag web-service-template:ci .
+            - name: Constrói a imagem das migrações
+              run: docker build --target migrate --tag web-service-template-migrate:ci .
+            - name: Sobe o banco
+              run: >
+                  docker run --detach --name web-service-template-ci-db
+                  --publish 5432:5432
+                  --env POSTGRES_USER=ci
+                  --env POSTGRES_PASSWORD=ci
+                  --env POSTGRES_DB=app
+                  postgres:17
+            - name: Espera o banco aceitar conexões
+              run: |
+                  for attempt in $(seq 1 30); do
+                      if docker exec web-service-template-ci-db pg_isready --username ci --dbname app; then
+                          exit 0
+                      fi
+                      sleep 2
+                  done
+                  exit 1
+            - name: Aplica as migrações pela imagem
+              run: >
+                  docker run --rm --network host
+                  --env DATABASE_URL
+                  web-service-template-migrate:ci
+            - name: Confere que a tabela de notas foi criada
+              run: >
+                  test "$(docker exec web-service-template-ci-db
+                  psql --username ci --dbname app --tuples-only --no-align
+                  --command "select to_regclass('public.notes')")" = "notes"
+            - name: Sobe o container da aplicação
+              run: >
+                  docker run --detach --name web-service-template-ci
+                  --network host
+                  --env NODE_ENV=production
+                  --env DATABASE_URL
+                  web-service-template:ci
+            - name: Espera a rota de saúde responder
+              run: |
+                  for attempt in $(seq 1 30); do
+                      status=$(docker inspect --format '{{.State.Health.Status}}' web-service-template-ci)
+                      if [ "$status" = "healthy" ]; then
+                          exit 0
+                      fi
+                      sleep 2
+                  done
+                  exit 1
+            - name: Confere que o container não roda como superusuário
+              run: test "$(docker exec web-service-template-ci id -u)" != "0"
+            - name: Mostra os logs e remove os containers
+              if: always()
+              run: |
+                  docker logs web-service-template-ci || true
+                  docker logs web-service-template-ci-db || true
+                  docker rm --force web-service-template-ci web-service-template-ci-db || true
