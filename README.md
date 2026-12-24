@@ -222,6 +222,16 @@ O CI tem quatro checagens independentes, cada uma em um arquivo próprio, e cada
 
 O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As quatro rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 
+## Atualização das dependências
+
+O Dependabot (configuração em `.github/dependabot.yml`) abre pull requests de atualização toda segunda-feira, para quatro frentes: pacotes do npm, ações do GitHub Actions, imagens do Dockerfile (`node:26-slim`) e imagens do Docker Compose (`postgres:17`). Cada frente (npm, GitHub Actions, Docker e Compose) tem no máximo 5 pull requests abertos ao mesmo tempo; os demais esperam até algum ser mesclado ou fechado. Nada é mesclado sozinho: cada um passa pelo CI e é revisado como qualquer outro.
+
+- Um pull request por pacote, exceto o Prisma: `prisma` e os pacotes `@prisma/*` vêm juntos num pull request só, apenas em correções e melhorias (patch e minor). Versão maior do Prisma é ignorada e se atualiza à mão, de propósito; isso também barra uma atualização de segurança que só exista numa versão maior. O `@electric-sql/pglite` e o `pglite-prisma-adapter` (usados só nos testes) andam no mesmo grupo, mas só em correções (patch): são versões 0.x, em que uma versão minor já pode quebrar, e o PGlite precisa continuar na 0.4.x que o Prisma usa.
+- O título segue o padrão de commits (`Build :rocket:` para npm e GitHub Actions, `Chore :see_no_evil:` para imagens Docker), sem número de issue. O restante do título e a descrição saem em inglês, porque o Dependabot não permite traduzir.
+- Os pull requests não levam etiqueta, porque o repositório não tem uma para dependências.
+- As versões de `effect` e `mysql2` ficam fixadas de propósito na seção `overrides` do `package.json`: elas existem só para zerar vulnerabilidades da ferramenta de desenvolvimento do Prisma. As atualizações de versão do Dependabot só olham dependências declaradas no projeto, então não mexem nelas, mas as atualizações de segurança podem alterar dependências transitivas do arquivo de travamento, como essas duas. Revise e remova essas duas linhas quando o Prisma passar a trazer versões corrigidas.
+- O Node (`.nvmrc` e `engines`) e a versão do PostgreSQL só mudam quando a imagem do Dockerfile e a do Compose mudam, então olhe essas atualizações juntas com o `.nvmrc`.
+
 ## Padrão de código
 
 O código segue o padrão de estilo instalado pelo claude-kit: nomes em inglês, um único `export default` no final de cada arquivo, imports internos pelo apelido `@/` e a formatação do Prettier. O lint confere o que dá para conferir automaticamente:

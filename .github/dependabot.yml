@@ -1,0 +1,62 @@
+version: 2
+
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      labels: []
+      commit-message:
+          prefix: "Build :rocket:"
+          prefix-development: "Build :rocket:"
+      groups:
+          prisma:
+              patterns:
+                  - prisma
+                  - "@prisma/*"
+                  - pglite-prisma-adapter
+                  - "@electric-sql/pglite"
+              update-types:
+                  - minor
+                  - patch
+      ignore:
+          - dependency-name: prisma
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "@prisma/*"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: pglite-prisma-adapter
+            update-types: ["version-update:semver-major", "version-update:semver-minor"]
+          - dependency-name: "@electric-sql/pglite"
+            update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      labels: []
+      commit-message:
+          prefix: "Build :rocket:"
+
+    - package-ecosystem: docker
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      labels: []
+      commit-message:
+          prefix: "Chore :see_no_evil:"
+
+    - package-ecosystem: docker-compose
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      labels: []
+      commit-message:
+          prefix: "Chore :see_no_evil:"
