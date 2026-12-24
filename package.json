@@ -37,7 +37,7 @@
   "homepage": "https://github.com/felipe-sant/web-service-template#readme",
   "devDependencies": {
     "@electric-sql/pglite": "0.4.3",
-    "@felipe-sant/claude-kit": "^1.5.0",
+    "@felipe-sant/claude-kit": "^2.0.0",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/testing": "^12.7.3",
     "@types/node": "^22.20.8",
