@@ -15,7 +15,7 @@ import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockInstance } from "vitest"
 import configureApp from "@/common/configureApp.js"
-import { ExamplesModule } from "@/modules/examples/examples.module.js"
+import { SamplesController } from "./support/samples.controller.js"
 
 const SECRET_DETAIL = "senha-do-banco-123"
 
@@ -80,8 +80,7 @@ describe("erros padronizados", () => {
 
     beforeEach(async () => {
         const testingModule = await Test.createTestingModule({
-            imports: [ExamplesModule],
-            controllers: [FailuresController],
+            controllers: [SamplesController, FailuresController],
         }).compile()
         app = testingModule.createNestApplication()
         configureApp(app)
@@ -118,19 +117,19 @@ describe("erros padronizados", () => {
     })
 
     it("responde 404 no formato padrão para método não permitido", async () => {
-        const response = await request(app.getHttpServer()).delete("/api/v1/examples")
+        const response = await request(app.getHttpServer()).delete("/api/v1/samples")
 
         expect(response.status).toBe(404)
         expect(response.body).toEqual({
             statusCode: 404,
             message: "Rota não encontrada",
-            path: "/api/v1/examples",
+            path: "/api/v1/samples",
         })
     })
 
     it("responde 400 no formato padrão para JSON malformado", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .set("content-type", "application/json")
             .send("{ nome:")
 
@@ -138,7 +137,7 @@ describe("erros padronizados", () => {
         expect(response.body).toEqual({
             statusCode: 400,
             message: "Corpo da requisição com JSON inválido",
-            path: "/api/v1/examples",
+            path: "/api/v1/samples",
         })
         expect(response.text).not.toContain("nome")
     })
@@ -153,7 +152,7 @@ describe("erros padronizados", () => {
 
     it("responde 413 com mensagem fixa em português para corpo grande demais", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .set("content-type", "application/json")
             .send(JSON.stringify({ name: "a".repeat(200_000), quantity: 1 }))
 
@@ -161,7 +160,7 @@ describe("erros padronizados", () => {
         expect(response.body).toEqual({
             statusCode: 413,
             message: "Corpo da requisição grande demais",
-            path: "/api/v1/examples",
+            path: "/api/v1/samples",
         })
     })
 
@@ -181,12 +180,12 @@ describe("erros padronizados", () => {
 
     it("lista os campos inválidos nos erros de validação", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .send({ name: "", quantity: 0, admin: true })
 
         expect(response.status).toBe(400)
         expect(response.body.statusCode).toBe(400)
-        expect(response.body.path).toBe("/api/v1/examples")
+        expect(response.body.path).toBe("/api/v1/samples")
         expect(typeof response.body.message).toBe("string")
         const fields = response.body.errors.map((error: { field: string }) => error.field)
         expect(fields).toEqual(expect.arrayContaining(["name", "quantity", "admin"]))
@@ -197,7 +196,7 @@ describe("erros padronizados", () => {
 
     it("escreve as mensagens de validação em português", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .send({ name: " ", quantity: "2", admin: true })
         expect(response.body.message).toBe("Requisição inválida")
         expect(response.body.errors).toEqual(
@@ -210,9 +209,9 @@ describe("erros padronizados", () => {
     })
 
     it.each([
-        ["/api/v1/examples/abc", "id", "id deve ser um número inteiro"],
-        ["/api/v1/examples/0", "id", "id deve ser no mínimo 1"],
-        ["/api/v1/examples?limit=101", "limit", "limit deve ser no máximo 100"],
+        ["/api/v1/samples/abc", "id", "id deve ser um número inteiro"],
+        ["/api/v1/samples/0", "id", "id deve ser no mínimo 1"],
+        ["/api/v1/samples?limit=101", "limit", "limit deve ser no máximo 100"],
     ])("escreve em português o erro de %s", async (url, field, message) => {
         const response = await request(app.getHttpServer()).get(url)
 
@@ -221,7 +220,7 @@ describe("erros padronizados", () => {
 
     it("escreve em português os erros de tamanho do nome", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .send({ name: "a".repeat(101), quantity: 1 })
 
         expect(response.body.errors).toEqual([
@@ -230,7 +229,7 @@ describe("erros padronizados", () => {
     })
 
     it("escreve em português o erro de campos ausentes", async () => {
-        const response = await request(app.getHttpServer()).post("/api/v1/examples").send({})
+        const response = await request(app.getHttpServer()).post("/api/v1/samples").send({})
 
         expect(response.body.errors).toEqual(
             expect.arrayContaining([
@@ -252,7 +251,7 @@ describe("erros padronizados", () => {
     })
 
     it("responde com mensagem fixa para URL com codificação inválida", async () => {
-        const response = await request(app.getHttpServer()).get("/api/v1/examples/%E0%A4%A")
+        const response = await request(app.getHttpServer()).get("/api/v1/samples/%E0%A4%A")
 
         expect(response.status).toBe(400)
         expect(response.body.message).toBe("Endereço da requisição inválido")
@@ -260,7 +259,7 @@ describe("erros padronizados", () => {
 
     it("responde com mensagem fixa para corpo com tipo de conteúdo não suportado", async () => {
         const response = await request(app.getHttpServer())
-            .post("/api/v1/examples")
+            .post("/api/v1/samples")
             .set("content-type", "application/json; charset=invalid-charset")
             .send("{}")
 

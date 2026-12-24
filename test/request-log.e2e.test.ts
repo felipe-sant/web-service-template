@@ -6,7 +6,7 @@ import request from "supertest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockInstance } from "vitest"
 import configureApp from "@/common/configureApp.js"
-import { ExamplesModule } from "@/modules/examples/examples.module.js"
+import { SamplesController } from "./support/samples.controller.js"
 
 @Controller("probe")
 class ProbeController {
@@ -60,8 +60,7 @@ describe("log de requisições", () => {
         warnSpy = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => undefined)
         errorSpy = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined)
         const testingModule = await Test.createTestingModule({
-            imports: [ExamplesModule],
-            controllers: [ProbeController],
+            controllers: [SamplesController, ProbeController],
         }).compile()
         app = testingModule.createNestApplication()
         configureApp(app)
@@ -74,12 +73,12 @@ describe("log de requisições", () => {
     })
 
     it("registra método, caminho, código e tempo de uma requisição bem-sucedida", async () => {
-        await request(app.getHttpServer()).get("/api/v1/examples/7")
+        await request(app.getHttpServer()).get("/api/v1/samples/7")
 
         const [line] = requestLines(logSpy)
         expect(line).toEqual({
             method: "GET",
-            path: "/api/v1/examples/7",
+            path: "/api/v1/samples/7",
             statusCode: 200,
             durationMs: expect.any(Number),
         })
@@ -157,7 +156,7 @@ describe("log de requisições", () => {
 
     it("registra a pré-requisição de CORS", async () => {
         const response = await request(app.getHttpServer())
-            .options("/api/v1/examples")
+            .options("/api/v1/samples")
             .set("Origin", "https://app.exemplo.com")
             .set("Access-Control-Request-Method", "POST")
 
@@ -165,7 +164,7 @@ describe("log de requisições", () => {
         expect(requestLines(logSpy)).toEqual([
             {
                 method: "OPTIONS",
-                path: "/api/v1/examples",
+                path: "/api/v1/samples",
                 statusCode: 204,
                 durationMs: expect.any(Number),
             },
@@ -173,8 +172,8 @@ describe("log de requisições", () => {
     })
 
     it("gera uma linha por requisição", async () => {
-        await request(app.getHttpServer()).get("/api/v1/examples/1")
-        await request(app.getHttpServer()).get("/api/v1/examples/2")
+        await request(app.getHttpServer()).get("/api/v1/samples/1")
+        await request(app.getHttpServer()).get("/api/v1/samples/2")
 
         expect(requestLines(logSpy)).toHaveLength(2)
     })

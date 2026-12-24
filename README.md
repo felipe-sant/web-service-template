@@ -1,6 +1,53 @@
 # web-service-template
 
-Template de serviço web em TypeScript. Já vem com build, lint e testes configurados e com uma verificação automática (CI) que confere tudo a cada pull request.
+Template para começar um serviço web (API) com NestJS e TypeScript sem montar a base do zero. É para quem vai criar um projeto pessoal ou entre amigos e quer começar direto pela regra do seu negócio.
+
+## O que já vem pronto
+
+- API com NestJS, rotas em `/api/v1`, saúde em `/health` e documentação interativa em `/docs`.
+- Validação de entrada, formato único de erro e log de requisições em JSON.
+- Configuração validada na subida, cabeçalhos de segurança, CORS fechado por padrão e desligamento que espera as requisições em andamento.
+- Base de banco com PostgreSQL e Prisma, ainda sem tabelas, e banco em memória (PGlite) para os testes.
+- Testes com Vitest, lint com oxlint, formatação com Prettier, Docker Compose, CI no GitHub Actions e Dependabot.
+- Agentes, regras e skills do Claude instalados em `.claude/` pelo claude-kit, com o contexto do projeto em `CLAUDE.md`.
+
+Não há domínio de exemplo: o único endpoint do template é `/health`. Para criar o primeiro, veja "Criar o primeiro domínio".
+
+## Primeiros passos
+
+Depois de criar o seu repositório com o botão "Use this template" no GitHub:
+
+1. **Renomeie o projeto.** No `package.json`, ajuste `name`, `description`, `keywords`, `author`, `repository`, `bugs` e `homepage`. Depois rode `npm install --package-lock-only --ignore-scripts` para o `package-lock.json` acompanhar. Troque também o título deste README, o título e a versão da documentação da API (`DOCS_TITLE` e `DOCS_VERSION` em `src/common/setupDocs.ts`; a versão é independente da do pacote) e o `CLAUDE.md`. Se quiser, os nomes das imagens em `.github/workflows/container.yml`.
+2. **Ajuste a licença.** No `LICENSE`, troque o titular e o ano. Se o projeto não for MIT, troque o arquivo e o campo `license` do `package.json`.
+3. **Configure e rode.** Com o Node e o Docker instalados:
+
+```
+cp .env.example .env
+npm ci
+docker compose up -d db
+npm run db:migrate:deploy
+npm run start:dev
+```
+
+A aplicação fica em http://localhost:3000 (confira em `/health`). Enquanto o projeto não tiver migrações, não há o que aplicar e o `db:migrate:deploy` termina sem erro. Para subir tudo em containers, veja "Rodar com containers".
+
+4. **Teste.** `npm test` roda sem banco e sem Docker.
+
+## Organização de pastas
+
+| Caminho        | O que tem                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `src/main.ts`  | Ponto de entrada da aplicação.                                                                     |
+| `src/common/`  | O que vale para toda a API: erros, validação, logs, segurança, documentação e conexão com o banco. |
+| `src/config/`  | Variáveis de ambiente e a validação delas.                                                         |
+| `src/modules/` | Um módulo por domínio, com controller, service, DTOs e repositório. Vem só com o `health`.         |
+| `src/types/`   | Tipos compartilhados, um por arquivo, em uma pasta por assunto.                                    |
+| `test/`        | Testes de ponta a ponta. Em `test/support/` ficam os apoios de teste, como o banco em memória.     |
+| `prisma/`      | Modelo do banco (`schema.prisma`) e migrações.                                                     |
+| `.claude/`     | Agentes, regras e skills do Claude.                                                                |
+| `.github/`     | CI, Dependabot, modelos de issue e de pull request e guia de contribuição.                         |
+
+Os testes unitários ficam ao lado do arquivo testado (`*.test.ts`).
 
 ## Pré-requisitos
 
@@ -59,7 +106,7 @@ Cada comando de checagem termina com falha quando encontra um problema e mostra 
 
 ## Endereços e versões das rotas
 
-Todas as rotas da API ficam em `/api/v<versão>/...`, com a v1 como padrão: `GET /api/v1/examples/42`. Um endereço sem o prefixo, como `/examples/42`, responde 404 "Rota não encontrada" no formato padrão de erro. Ficam fora do prefixo e da versão a saúde (`/health`, endereço fixo para monitoramento) e a documentação (`/docs` e `/docs-json`).
+Todas as rotas da API ficam em `/api/v<versão>/...`, com a v1 como padrão: por exemplo, `GET /api/v1/orders/42`. Um endereço sem o prefixo, como `/orders/42`, responde 404 "Rota não encontrada" no formato padrão de erro. Ficam fora do prefixo e da versão a saúde (`/health`, endereço fixo para monitoramento) e a documentação (`/docs` e `/docs-json`).
 
 - Rota nova: escreva o controller normalmente. Sem indicar versão, ele entra na v1.
 - Rota numa versão nova: marque só o método que muda, sem repetir o resto da API. As demais rotas continuam na v1.
@@ -82,14 +129,14 @@ Aqui `GET /api/v1/widgets` usa `list` e `GET /api/v2/widgets` usa `listWithPagin
 
 Toda entrada das rotas (corpo, parâmetros da URL e consulta) é validada por classes (DTOs) com `class-validator`, sem ligar rota a rota. A configuração fica em um só lugar, `configureApp`, usada pela aplicação e pelos testes de ponta a ponta. Campos que não estão na classe são recusados, números que chegam como texto na URL são convertidos, e uma entrada inválida recebe 400 com a lista dos campos errados.
 
-O módulo `examples` mostra o uso: `POST /api/v1/examples` valida o corpo, `GET /api/v1/examples/:id` converte o parâmetro e `GET /api/v1/examples?limit=` converte a consulta. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
+O `test/validation.e2e.test.ts` mostra a validação de corpo, parâmetro e consulta, com o controller e os DTOs de `test/support/samples.controller.ts` e `test/support/samples.dto.ts`. Em um teste de ponta a ponta, chame `configureApp(app)` antes de `app.init()`.
 
 ## Erros
 
 Todo erro da API sai no mesmo formato, inclusive rota inexistente e erro de validação:
 
 ```json
-{ "statusCode": 404, "message": "Recurso não existe", "path": "/api/v1/examples/9" }
+{ "statusCode": 404, "message": "Recurso não existe", "path": "/api/v1/orders/9" }
 ```
 
 - `statusCode` é o código HTTP, `message` é sempre um texto e `path` é o caminho da requisição, sem a consulta.
@@ -107,7 +154,7 @@ Cada requisição gera uma linha de log em JSON, com apenas método, caminho (se
     "level": "log",
     "message": {
         "method": "GET",
-        "path": "/api/v1/examples/1",
+        "path": "/api/v1/orders/1",
         "statusCode": 200,
         "durationMs": 3
     },
@@ -157,59 +204,53 @@ O template usa PostgreSQL com o Prisma. O PostgreSQL é o banco relacional mais 
 
 **Subir o banco localmente.** O jeito principal é o Docker Compose, que sobe o PostgreSQL 17 junto com a aplicação (veja "Rodar com containers"). Para subir só o banco, use `docker compose up -d db`. A porta 5432 do banco fica publicada apenas em `127.0.0.1`, e os dados ficam num volume nomeado, que sobrevive a `docker compose down`. Para recomeçar do zero, use `docker compose down -v`.
 
-**Do zero até a aplicação rodando, fora do container:**
-
-```
-cp .env.example .env
-docker compose up -d db
-npm ci
-npm run db:migrate:deploy
-npm run start:dev
-```
-
-Com a aplicação no ar, crie e leia uma nota:
-
-```
-curl -X POST http://localhost:3000/api/v1/notes -H "content-type: application/json" -d '{"title":"Primeira nota"}'
-curl "http://localhost:3000/api/v1/notes?limit=10&offset=0"
-```
-
-A lista acabou quando vêm menos notas que o `limit` pedido.
-
 **Migrações.** Cada mudança nas tabelas vira uma pasta em `prisma/migrations/`, com um arquivo SQL que vai para o git.
 
 - Mudou o modelo em `prisma/schema.prisma`? Rode `npm run db:migrate:dev -- --name <o-que-mudou>`. O comando cria a migração e aplica no banco local; confira o SQL gerado antes de commitar.
 - `npm run db:migrate:deploy` só aplica as migrações que ainda não foram aplicadas e não cria nada. É o comando para qualquer ambiente fora da sua máquina. A aplicação nunca migra sozinha ao subir.
 - O Prisma não tem "desfazer". Para voltar atrás, crie uma migração nova que desfaça a mudança (ou, no banco local, recomece do zero).
 
-**Testes.** Os testes não precisam de banco nem de Docker. O módulo de domínio é testado com um repositório falso em memória, e o repositório real é testado contra o PGlite (PostgreSQL rodando dentro do Node) com as migrações reais.
+**Testes.** Os testes não precisam de banco nem de Docker. A função `createTestDatabase` (`test/support/createTestDatabase.ts`) sobe o PGlite (PostgreSQL rodando dentro do Node), aplica as migrações de `prisma/migrations/` e devolve um cliente Prisma e um `close` para encerrar o banco.
 
-## Criar um domínio novo com acesso a dados
+## Criar o primeiro domínio
 
-O domínio `notes` (`src/modules/notes/`) é o modelo. Para criar o domínio `orders`, por exemplo, siga os passos copiando a forma dele. As rotas ficam em `/api/v1/orders` pelo prefixo global, então o controller declara só `@Controller("orders")`.
+O exemplo abaixo usa um domínio fictício, `orders`; troque pelo seu. As rotas ficam em `/api/v1/orders` pelo prefixo global, então o controller declara só `@Controller("orders")`.
 
-1. **Modelo.** Acrescente o `model` em `prisma/schema.prisma` (veja `Note`: UUID gerado, datas com `@map` e `@@map` para o nome da tabela).
-2. **Migração e cliente.** Rode `npm run db:migrate:dev -- --name create_orders`, confira o SQL em `prisma/migrations/` e commite. O comando também regenera o cliente; para regenerar sem migrar, use `npm run db:generate`.
-3. **Tipos.** Crie os tipos do domínio em `src/types/orders/`, um por arquivo: o registro como vem do banco (`Note.types.ts`), a entrada de criação (`NewNote.types.ts`), as opções de listagem (`NoteListOptions.types.ts`) e a saída HTTP (`NoteOutput.types.ts`, `NoteList.types.ts`).
-4. **Contrato do repositório.** Crie uma classe abstrata (`notes.repository.ts`) com as operações que o service precisa. Ela é também o token de injeção, e o service depende só dela.
-5. **Repositório Prisma.** Implemente a classe abstrata em `prisma-notes.repository.ts`, recebendo o `PrismaClient` pelo construtor. Devolva `null` quando não achar, e deixe o service decidir o erro.
-6. **Service.** Regra do domínio e erros do Nest (`NotFoundException`). Converta o registro para a saída campo a campo: campos internos, como `updatedAt`, nunca saem na resposta.
-7. **DTOs.** Em `dto/`, as entradas (corpo, parâmetros e consulta) com `class-validator`, cada regra com mensagem em português, e as saídas só para documentação (`note-responses.dto.ts`).
+1. **Modelo.** Acrescente o `model` em `prisma/schema.prisma`:
+
+```prisma
+model Order {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String   @db.VarChar(120)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("orders")
+}
+```
+
+2. **Migração e cliente.** Com o banco no ar (`docker compose up -d db`), rode `npm run db:migrate:dev -- --name create_orders`, confira o SQL criado em `prisma/migrations/` e commite. Depois rode `npm run db:generate` para atualizar o cliente.
+3. **Tipos.** Em `src/types/orders/`, um por arquivo: o registro como vem do banco, a entrada de criação, as opções de listagem e a saída HTTP.
+4. **Contrato do repositório.** Em `src/modules/orders/orders.repository.ts`, uma classe abstrata com as operações que o service precisa. Ela é também o token de injeção, e o service depende só dela.
+5. **Repositório Prisma.** Em `prisma-orders.repository.ts`, implemente a classe abstrata recebendo o `PrismaClient` pelo construtor. Devolva `null` quando não achar e deixe o service decidir o erro. O `PrismaModule` é global, então o módulo não precisa importá-lo.
+6. **Service.** Regra do domínio e erros do Nest (`NotFoundException`). Converta o registro para a saída campo a campo, para campos internos não saírem na resposta.
+7. **DTOs.** Em `dto/`, as entradas (corpo, parâmetros e consulta) com `class-validator`, cada regra com mensagem em português, e as saídas para a documentação.
 8. **Controller e OpenAPI.** Documente cada rota com `@ApiTags`, `@ApiOperation`, `@ApiCreatedResponse` ou `@ApiOkResponse` e `@ApiStandardErrors` (`hasInput` para 400, `notFound` para 404).
-9. **Módulo.** Ligue o repositório real ao token e registre o módulo no `AppModule`:
+9. **Módulo.** Ligue o repositório real ao token e registre o módulo nos `imports` do `AppModule` (`src/app.module.ts`):
 
 ```ts
 @Module({
-    controllers: [NotesController],
-    providers: [NotesService, { provide: NotesRepository, useClass: PrismaNotesRepository }],
+    controllers: [OrdersController],
+    providers: [OrdersService, { provide: OrdersRepository, useClass: PrismaOrdersRepository }],
 })
-class NotesModule {}
+class OrdersModule {}
+
+export { OrdersModule }
 ```
 
-10. **Testes.**
-    - Service e DTOs: testes unitários com um repositório falso em memória (`test/support/InMemoryNotesRepository.ts`) e `plainToInstance` com `validateSync` para os DTOs.
-    - Rotas: e2e com `Test.createTestingModule({ imports: [NotesModule] }).overrideProvider(NotesRepository).useValue(new InMemoryNotesRepository())` e `configureApp(app)` (`test/notes.e2e.test.ts`). Não precisa de banco.
-    - Repositório real: rode a bateria compartilhada `describeNotesRepositoryContract` contra ele e contra o falso, com o PGlite aplicando as migrações reais (`src/modules/notes/prisma-notes.repository.test.ts` e `test/in-memory-notes-repository.test.ts`). Assim o falso se comporta como o real.
+10. **Testes.** Escreva-os antes do código de cada passo. Importe os apoios de `test/support/` pelo apelido `@test/` (por exemplo, `@test/support/createTestDatabase.js`): caminho que sobe de pasta (`../`) é recusado pelo lint.
+    - Service e DTOs: testes unitários com um repositório falso em memória (por exemplo, `test/support/InMemoryOrdersRepository.ts`) e, nos DTOs, `plainToInstance` com `validateSync`.
+    - Rotas: e2e em `test/` com `Test.createTestingModule({ imports: [OrdersModule] })`, `.overrideProvider(OrdersRepository).useValue(...)` com o falso, e `configureApp(app)`. Não precisa de banco.
+    - Repositório Prisma: use `createTestDatabase` e passe `database.prisma` ao construtor. Rode os mesmos casos contra o falso, para ele se comportar como o real.
 
 ## Verificação automática (CI)
 
@@ -218,7 +259,7 @@ O CI tem quatro checagens independentes, cada uma em um arquivo próprio, e cada
 - Build: roda `npm run build`.
 - Lint: roda `npm run typecheck`, `npm run lint` e `npm run format:check`, nessa ordem. Se um passo falhar, os seguintes não rodam.
 - Testes: roda `npm test`.
-- Container: constrói a imagem da aplicação e a das migrações, aplica as migrações pela imagem num PostgreSQL de teste e confere que a tabela de notas foi criada, sobe a aplicação e espera o teste de saúde dela passar, e confere que não roda como superusuário. No fim, mostra os logs e remove os containers. Não publica a imagem em nenhum registro.
+- Container: constrói a imagem da aplicação e a das migrações, roda a imagem das migrações num PostgreSQL de teste (o passo falha se ela não terminar com sucesso), sobe a aplicação e espera o teste de saúde dela passar, e confere que não roda como superusuário. No fim, mostra os logs e remove os containers. Não publica a imagem em nenhum registro.
 
 O cliente do banco é gerado na instalação (`npm ci`), então os três já o encontram pronto. As quatro rodam ao mesmo tempo em todo pull request e em todo push na `main`, com os mesmos comandos descritos acima e o Node registrado no `.nvmrc`. Uma não para as outras: quando algo quebra, a checagem que falhou fica vermelha com o motivo, e os motivos das demais aparecem juntos.
 

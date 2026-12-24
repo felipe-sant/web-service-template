@@ -7,7 +7,10 @@ class ErrorResponseDto {
     @ApiProperty({ example: "Rota não encontrada", description: "Mensagem em texto." })
     message!: string
 
-    @ApiProperty({ example: "/examples/9", description: "Caminho da requisição, sem a consulta." })
+    @ApiProperty({
+        example: "/api/v1/recursos/9",
+        description: "Caminho da requisição, sem a consulta.",
+    })
     path!: string
 }
 

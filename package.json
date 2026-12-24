@@ -1,7 +1,8 @@
 {
   "name": "web-service-template",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Template de serviço web com NestJS, TypeScript, Prisma e PostgreSQL",
   "scripts": {
     "test": "vitest run",
     "build": "nest build",
@@ -20,9 +21,16 @@
     "type": "git",
     "url": "git+https://github.com/felipe-sant/web-service-template.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "nestjs",
+    "template",
+    "backend",
+    "typescript",
+    "prisma",
+    "postgresql"
+  ],
+  "author": "Luiz Felipe dos Santos",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/felipe-sant/web-service-template/issues"
   },

@@ -42,16 +42,11 @@ jobs:
                       sleep 2
                   done
                   exit 1
-            - name: Aplica as migrações pela imagem
+            - name: Roda a imagem das migrações
               run: >
                   docker run --rm --network host
                   --env DATABASE_URL
                   web-service-template-migrate:ci
-            - name: Confere que a tabela de notas foi criada
-              run: >
-                  test "$(docker exec web-service-template-ci-db
-                  psql --username ci --dbname app --tuples-only --no-align
-                  --command "select to_regclass('public.notes')")" = "notes"
             - name: Sobe o container da aplicação
               run: >
                   docker run --detach --name web-service-template-ci

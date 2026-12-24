@@ -4,19 +4,14 @@ import request from "supertest"
 import { afterEach, describe, expect, it } from "vitest"
 import configureApp from "@/common/configureApp.js"
 import setupDocs from "@/common/setupDocs.js"
-import NotesRepository from "@/modules/notes/notes.repository.js"
-import { NotesModule } from "@/modules/notes/notes.module.js"
-import { ExamplesModule } from "@/modules/examples/examples.module.js"
 import { HealthModule } from "@/modules/health/health.module.js"
-import InMemoryNotesRepository from "./support/InMemoryNotesRepository.js"
+import { SamplesController } from "./support/samples.controller.js"
 
 async function createApp(docsEnabled: boolean): Promise<INestApplication> {
     const testingModule = await Test.createTestingModule({
-        imports: [HealthModule, ExamplesModule, NotesModule],
-    })
-        .overrideProvider(NotesRepository)
-        .useValue(new InMemoryNotesRepository())
-        .compile()
+        imports: [HealthModule],
+        controllers: [SamplesController],
+    }).compile()
     const app = testingModule.createNestApplication()
     configureApp(app)
     setupDocs(app, docsEnabled)
@@ -64,18 +59,12 @@ describe("documentação ligada", () => {
 
         expect(response.status).toBe(200)
         expect(document.openapi).toMatch(/^3\./)
-        expect(Object.keys(document.paths)).toHaveLength(5)
+        expect(Object.keys(document.paths)).toHaveLength(3)
         expect(Object.keys(document.paths)).toEqual(
-            expect.arrayContaining([
-                "/api/v1/examples",
-                "/api/v1/examples/{id}",
-                "/api/v1/notes",
-                "/api/v1/notes/{id}",
-                "/health",
-            ]),
+            expect.arrayContaining(["/api/v1/samples", "/api/v1/samples/{id}", "/health"]),
         )
-        expect(Object.keys(document.paths["/api/v1/examples"] ?? {})).toHaveLength(2)
-        expect(Object.keys(document.paths["/api/v1/examples"] ?? {})).toEqual(
+        expect(Object.keys(document.paths["/api/v1/samples"] ?? {})).toHaveLength(2)
+        expect(Object.keys(document.paths["/api/v1/samples"] ?? {})).toEqual(
             expect.arrayContaining(["get", "post"]),
         )
     })
@@ -93,18 +82,18 @@ describe("documentação ligada", () => {
         )
     })
 
-    it("documenta o POST de exemplo com entrada, saída e erros", async () => {
+    it("documenta o POST com corpo com entrada, saída e erros", async () => {
         app = await createApp(true)
 
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const post = document.paths["/api/v1/examples"]?.post
+        const post = document.paths["/api/v1/samples"]?.post
         expect(Object.keys(post?.responses ?? {})).toEqual(
             expect.arrayContaining(["201", "400", "500"]),
         )
-        expect(document.components.schemas.CreateExampleDto?.properties).toHaveProperty("name")
-        expect(document.components.schemas.CreateExampleDto?.properties).toHaveProperty("quantity")
+        expect(document.components.schemas.CreateSampleDto?.properties).toHaveProperty("name")
+        expect(document.components.schemas.CreateSampleDto?.properties).toHaveProperty("quantity")
     })
 
     it("documenta o GET de listagem com 200, 400 e 500", async () => {
@@ -113,7 +102,7 @@ describe("documentação ligada", () => {
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const get = document.paths["/api/v1/examples"]?.get
+        const get = document.paths["/api/v1/samples"]?.get
         expect(Object.keys(get?.responses ?? {})).toEqual(
             expect.arrayContaining(["200", "400", "500"]),
         )
@@ -125,37 +114,10 @@ describe("documentação ligada", () => {
         const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
             .body
 
-        const get = document.paths["/api/v1/examples/{id}"]?.get
+        const get = document.paths["/api/v1/samples/{id}"]?.get
         expect(Object.keys(get?.responses ?? {})).toEqual(
             expect.arrayContaining(["200", "400", "404", "500"]),
         )
-    })
-
-    it("documenta as três rotas de notas com os erros e o esquema de saída sem updatedAt", async () => {
-        app = await createApp(true)
-
-        const document: OpenApiDocument = (await request(app.getHttpServer()).get("/docs-json"))
-            .body
-
-        const create = document.paths["/api/v1/notes"]?.post
-        const list = document.paths["/api/v1/notes"]?.get
-        const find = document.paths["/api/v1/notes/{id}"]?.get
-        expect(Object.keys(create?.responses ?? {})).toEqual(
-            expect.arrayContaining(["201", "400", "500"]),
-        )
-        expect(Object.keys(list?.responses ?? {})).toEqual(
-            expect.arrayContaining(["200", "400", "500"]),
-        )
-        expect(Object.keys(find?.responses ?? {})).toEqual(
-            expect.arrayContaining(["200", "400", "404", "500"]),
-        )
-        const output = document.components.schemas.NoteOutputDto?.properties ?? {}
-        expect(Object.keys(output)).toHaveLength(4)
-        expect(output).not.toHaveProperty("updatedAt")
-        expect(output.id).toMatchObject({ format: "uuid" })
-        expect(output.content).toMatchObject({ nullable: true })
-        expect(output.createdAt).toMatchObject({ format: "date-time" })
-        expect(document.components.schemas.NoteListDto?.properties).toHaveProperty("items")
     })
 
     it("documenta o formato padrão de erro, inclusive a lista de campos da validação", async () => {
