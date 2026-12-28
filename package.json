@@ -42,7 +42,7 @@
     "@nestjs/testing": "^12.7.3",
     "@types/node": "^22.20.8",
     "@types/supertest": "^7.2.1",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "pglite-prisma-adapter": "0.7.2",
     "prettier": "^3.10.3",
