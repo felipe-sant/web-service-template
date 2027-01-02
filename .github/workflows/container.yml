@@ -32,7 +32,7 @@ jobs:
                   --env POSTGRES_USER=ci
                   --env POSTGRES_PASSWORD=ci
                   --env POSTGRES_DB=app
-                  postgres:17
+                  postgres:19
             - name: Espera o banco aceitar conexões
               run: |
                   for attempt in $(seq 1 30); do

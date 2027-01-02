@@ -202,7 +202,9 @@ docker compose up --build
 
 O template usa PostgreSQL com o Prisma. O PostgreSQL é o banco relacional mais comum em serviços web, e o Prisma descreve as tabelas num arquivo só (`prisma/schema.prisma`), gera um cliente com tipos e cuida das migrações. A conexão vem de `DATABASE_URL`, validada quando a aplicação sobe. A aplicação sobe mesmo com o banco fora do ar: a conexão só abre na primeira consulta, então só as rotas que usam o banco respondem 500 nesse caso. Ao desligar, a conexão fecha depois das requisições em andamento.
 
-**Subir o banco localmente.** O jeito principal é o Docker Compose, que sobe o PostgreSQL 17 junto com a aplicação (veja "Rodar com containers"). Para subir só o banco, use `docker compose up -d db`. A porta 5432 do banco fica publicada apenas em `127.0.0.1`, e os dados ficam num volume nomeado, que sobrevive a `docker compose down`. Para recomeçar do zero, use `docker compose down -v`.
+**Subir o banco localmente.** O jeito principal é o Docker Compose, que sobe o PostgreSQL 19 junto com a aplicação (veja "Rodar com containers"). Para subir só o banco, use `docker compose up -d db`. A porta 5432 do banco fica publicada apenas em `127.0.0.1`, e os dados ficam num volume nomeado, que sobrevive a `docker compose down`. Para recomeçar do zero, use `docker compose down -v`.
+
+Se você já usava este ambiente com o PostgreSQL 17, o banco não sobe com os dados antigos. Se não precisa deles, apague-os com `docker compose down -v`. Se precisa, antes de atualizar o projeto exporte o banco com `docker compose exec -T db pg_dump -U postgres app > copia.sql`. Depois de atualizar, apague os dados antigos, suba só o banco e importe com `docker compose exec -T db psql -U postgres app < copia.sql`.
 
 **Migrações.** Cada mudança nas tabelas vira uma pasta em `prisma/migrations/`, com um arquivo SQL que vai para o git.
 
@@ -265,7 +267,7 @@ O cliente do banco é gerado na instalação (`npm ci`), então os três já o e
 
 ## Atualização das dependências
 
-O Dependabot (configuração em `.github/dependabot.yml`) abre pull requests de atualização toda segunda-feira, para quatro frentes: pacotes do npm, ações do GitHub Actions, imagens do Dockerfile (`node:26-slim`) e imagens do Docker Compose (`postgres:17`). Cada frente (npm, GitHub Actions, Docker e Compose) tem no máximo 5 pull requests abertos ao mesmo tempo; os demais esperam até algum ser mesclado ou fechado. Nada é mesclado sozinho: cada um passa pelo CI e é revisado como qualquer outro.
+O Dependabot (configuração em `.github/dependabot.yml`) abre pull requests de atualização toda segunda-feira, para quatro frentes: pacotes do npm, ações do GitHub Actions, imagens do Dockerfile (`node:26-slim`) e imagens do Docker Compose (`postgres:19`). Cada frente (npm, GitHub Actions, Docker e Compose) tem no máximo 5 pull requests abertos ao mesmo tempo; os demais esperam até algum ser mesclado ou fechado. Nada é mesclado sozinho: cada um passa pelo CI e é revisado como qualquer outro.
 
 - Um pull request por pacote, exceto o Prisma: `prisma` e os pacotes `@prisma/*` vêm juntos num pull request só, apenas em correções e melhorias (patch e minor). Versão maior do Prisma é ignorada e se atualiza à mão, de propósito. Ignorar pelo tipo de atualização vale só para as atualizações de versão: as correções de segurança continuam sendo abertas, mesmo quando exigem uma versão maior. Isso depende de as "Dependabot security updates" estarem ligadas nas configurações do repositório. O `@electric-sql/pglite` e o `pglite-prisma-adapter` (usados só nos testes) andam no mesmo grupo, mas só em correções (patch): são versões 0.x, em que uma versão minor já pode quebrar, e o PGlite precisa continuar na 0.4.x que o Prisma usa.
 - O título segue o padrão de commits (`Build :rocket:` para npm e GitHub Actions, `Chore :see_no_evil:` para imagens Docker), sem número de issue. O restante do título e a descrição saem em inglês, porque o Dependabot não permite traduzir.
