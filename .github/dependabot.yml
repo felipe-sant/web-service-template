@@ -12,6 +12,12 @@ updates:
           prefix: "Build :rocket:"
           prefix-development: "Build :rocket:"
       groups:
+          nestjs:
+              patterns:
+                  - "@nestjs/*"
+              update-types:
+                  - minor
+                  - patch
           prisma:
               patterns:
                   - prisma
@@ -22,6 +28,8 @@ updates:
                   - minor
                   - patch
       ignore:
+          - dependency-name: typescript
+            update-types: ["version-update:semver-major"]
           - dependency-name: prisma
             update-types: ["version-update:semver-major"]
           - dependency-name: "@prisma/*"
