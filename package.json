@@ -39,7 +39,7 @@
     "@electric-sql/pglite": "0.4.6",
     "@felipe-sant/claude-kit": "^2.1.0",
     "@nestjs/cli": "^12.0.15",
-    "@nestjs/testing": "^12.7.3",
+    "@nestjs/testing": "^12.8.0",
     "@types/node": "^22.20.8",
     "@types/supertest": "^7.2.1",
     "oxlint": "^1.99.0",
