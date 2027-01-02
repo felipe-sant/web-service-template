@@ -51,8 +51,7 @@ Os testes unitários ficam ao lado do arquivo testado (`*.test.ts`).
 
 ## Pré-requisitos
 
-- Node a partir da versão 22.13.
-- O Node 26 é o recomendado: a versão fica registrada no arquivo `.nvmrc`, e o CI usa a mesma. Com o nvm, rode `nvm use` na pasta do projeto.
+- Node a partir da versão 26. A versão fica registrada no arquivo `.nvmrc`, e o CI usa a mesma. Com o nvm, rode `nvm use` na pasta do projeto.
 
 ## Instalação
 
@@ -273,7 +272,7 @@ O Dependabot (configuração em `.github/dependabot.yml`) abre pull requests de 
 - O título segue o padrão de commits (`Build :rocket:` para npm e GitHub Actions, `Chore :see_no_evil:` para imagens Docker), sem número de issue. O restante do título e a descrição saem em inglês, porque o Dependabot não permite traduzir.
 - Os pull requests não levam etiqueta, porque o repositório não tem uma para dependências.
 - As versões de `effect` e `mysql2` ficam fixadas de propósito na seção `overrides` do `package.json`: elas existem só para zerar vulnerabilidades da ferramenta de desenvolvimento do Prisma. As atualizações de versão do Dependabot só olham dependências declaradas no projeto, então não mexem nelas, mas as atualizações de segurança podem alterar dependências transitivas do arquivo de travamento, como essas duas. Revise e remova essas duas linhas quando o Prisma passar a trazer versões corrigidas.
-- O Node (`.nvmrc` e `engines`) e a versão do PostgreSQL só mudam quando a imagem do Dockerfile e a do Compose mudam, então olhe essas atualizações juntas com o `.nvmrc`.
+- O Node (`.nvmrc`, `engines` e `@types/node`) e a versão do PostgreSQL só mudam quando a imagem do Dockerfile e a do Compose mudam, então olhe essas atualizações juntas com o `.nvmrc`.
 
 ## Padrão de código
 

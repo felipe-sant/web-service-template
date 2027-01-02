@@ -1,5 +1,9 @@
+import type { EventEmitter } from "node:events"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import scheduleForcedExit from "./scheduleForcedExit.js"
+
+type SignalEvents = Pick<EventEmitter, "listeners" | "removeListener">
+type SignalListeners = ReturnType<SignalEvents["listeners"]>
 
 class ExitCalled extends Error {}
 
@@ -8,13 +12,14 @@ function interruptOnExit(): never {
 }
 
 const SIGNALS = ["SIGTERM", "SIGINT"] as const
+const processEvents: SignalEvents = process
 
-function snapshotListeners(): Map<string, NodeJS.SignalsListener[]> {
-    return new Map(SIGNALS.map((signal) => [signal, process.listeners(signal)]))
+function snapshotListeners(): Map<string, SignalListeners> {
+    return new Map(SIGNALS.map((signal) => [signal, processEvents.listeners(signal)]))
 }
 
 describe("scheduleForcedExit", () => {
-    let listenersBefore: Map<string, NodeJS.SignalsListener[]>
+    let listenersBefore: Map<string, SignalListeners>
 
     beforeEach(() => {
         listenersBefore = snapshotListeners()
@@ -26,9 +31,9 @@ describe("scheduleForcedExit", () => {
         vi.restoreAllMocks()
         for (const signal of SIGNALS) {
             const original = listenersBefore.get(signal) ?? []
-            for (const listener of process.listeners(signal)) {
+            for (const listener of processEvents.listeners(signal)) {
                 if (!original.includes(listener)) {
-                    process.removeListener(signal, listener)
+                    processEvents.removeListener(signal, listener)
                 }
             }
         }
